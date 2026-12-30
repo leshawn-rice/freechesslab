@@ -1,5 +1,6 @@
 // Sends finished games to the API, to find out how strong the bots are against people. Privacy.tsx says what is sent.
 import type { HouseBot } from '@chesslab/shared/bots'
+import { useSyncExternalStore } from 'react'
 import { GAME_FORMAT, MOST_MOVES, type SharedGame } from '@chesslab/shared/game-format'
 import { version } from '@chesslab/shared/package.json'
 import { GAMES_API } from '../data/sharing'
@@ -22,6 +23,16 @@ export function checkRating(saved: unknown): MyRating {
 }
 export const myRating = createStore<MyRating>('rating', NO_RATING, checkRating)
 
+/** What the player chose under the board, or null when they left it alone. */
+const sending = createStore<'on' | 'off' | null>('sending', null, (saved) => (saved === 'on' || saved === 'off' ? saved : null))
+/** Global Privacy Control, a setting of some browsers that asks sites not to pass data on. Then nothing is sent unless the player turns it on. */
+const asksForPrivacy = () => (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl === true
+const isOn = (choice: 'on' | 'off' | null, privacy: boolean) => (choice ? choice === 'on' : !privacy)
+export const setSending = (on: boolean) => sending.set(() => (on ? 'on' : 'off'))
+export const getSending = () => isOn(sending.get(), asksForPrivacy())
+/** The pages are built without a browser, so they start with the usual state. */
+export const useSending = () => isOn(sending.use(), useSyncExternalStore(() => () => {}, asksForPrivacy, () => false))
+
 /** What is sent about a game, or null when it isn't sent: unfinished, very short or very long games, and games with a move taken back. */
 export function sharedGame(game: Game, bot: Pick<HouseBot, 'id' | 'rating'>, mine: MyRating): SharedGame | null {
   const { color, moves, tookBack } = game
@@ -34,9 +45,9 @@ export function sharedGame(game: Game, bot: Pick<HouseBot, 'id' | 'rating'>, min
   }
 }
 
-/** Sends a game that just ended. It is tried once, and the game goes on as before when that fails. */
+/** Sends a game that just ended, if the player lets it. It is tried once and never kept for later, so nothing is left to send after turning it off. */
 export function shareGame(game: Game, bot: HouseBot) {
-  const shared = GAMES_API && sharedGame(game, bot, myRating.get())
+  const shared = GAMES_API && getSending() && sharedGame(game, bot, myRating.get())
   if (!shared) return
   // Goes on when the page is closed.
   fetch(GAMES_API!, { method: 'POST', body: JSON.stringify([shared]), headers: { 'Content-Type': 'application/json' }, credentials: 'omit', cache: 'no-store', keepalive: true }).catch(() => undefined)

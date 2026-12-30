@@ -1,1 +1,11 @@
-.notice { margin-top: 4px; color: var(--text-2); font-size: 15px; line-height: 1.5; }
+.notice {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.5;
+
+  input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); }
+  input, label { cursor: pointer; }
+}

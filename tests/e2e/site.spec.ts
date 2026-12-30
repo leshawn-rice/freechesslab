@@ -89,7 +89,7 @@ test('every page comes with the security headers', async ({ request }) => {
 test('without the API nothing is sent, and the site says so', async ({ page }) => {
   await page.goto('/play/pip')
   await expect(page.locator('[data-square="e2"]')).toBeVisible()
-  await expect(page.getByText(/Finished games are sent|Your rating/)).toHaveCount(0)
+  await expect(page.getByText(/Send my finished games|Your rating/)).toHaveCount(0)
   await page.goto('/privacy')
   await expect(page.locator('main')).toContainText('your moves aren’t sent anywhere')
   await expect(page.locator('main')).not.toContainText('Games you finish')

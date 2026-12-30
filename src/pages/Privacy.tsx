@@ -15,6 +15,7 @@ const Games = () => (
   <>
     <h2 id="games">Games you finish</h2>
     <p>When a game against a bot ends, the site sends it to our server. We use these games to check how strong the bots really are. It doesn’t send games under ten moves each, or games where you took a move back.</p>
+    <p>You can turn this off with the checkbox under the board. After that, none of your games are sent until you turn it on again. If your browser sends the “Global Privacy Control” signal, it starts turned off.</p>
     <p>This is what’s sent:</p>
     <ul>
       <li>the bot and its rating</li>
@@ -41,6 +42,7 @@ export const Privacy = () => (
         <li>your latest game against each bot</li>
         <li>your choice of pieces, board and sound</li>
         {GAMES_API && <li>your Lichess or Chess.com rating, if you typed one in</li>}
+        {GAMES_API && <li>whether your finished games are sent, if you changed it</li>}
         <li>light or dark mode, if you switched it</li>
       </ul>
       <p>They stay there until you delete them. To do that, clear the data for freechesslab.com in your browser’s settings. {!GAMES_API && 'The bots run in your browser, so your moves aren’t sent anywhere. We don’t receive any of your games.'}</p>
@@ -77,7 +79,7 @@ export const Privacy = () => (
       <p>Some laws, like the GDPR in Europe, ask for a legal reason to use personal data. Ours is called “legitimate interests”. We need your IP address for a moment to show you the site and protect it from attacks. {GAMES_API && 'We use finished games, and the address they come from, to rate the bots and to stop people from flooding the server. '}If you write to us, we use what you wrote to answer you.</p>
 
       <h2>Your rights</h2>
-      <p>Depending on where you live, you may have the right to ask what we know about you, to get a copy, and to have it corrected or deleted. You may also have the right to object to how we use it, or to ask us to limit that. You can ask wherever you live, and we won’t treat you differently for it.</p>
+      <p>Depending on where you live, you may have the right to ask what we know about you, to get a copy, and to have it corrected or deleted. You may also have the right to object to how we use it, or to ask us to limit that. {GAMES_API && 'For your games, the checkbox under the board does this right away. '}You can ask wherever you live, and we won’t treat you differently for it.</p>
       <p>We usually can’t tell which data is yours, because we have no accounts{GAMES_API ? ' and the games have no names' : ' and keep no list of visitors'}. What’s in your browser or in the app is already under your control.</p>
       <p>You can also complain to the authority where you live. In the European Union, that’s your country’s <Out to="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">data protection authority</Out>. In California, it’s the <Out to="https://oag.ca.gov/contact/consumer-complaint-against-business-or-company">Attorney General</Out>.</p>
 

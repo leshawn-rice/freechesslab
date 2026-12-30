@@ -1,14 +1,14 @@
 import { useId } from 'react'
 import { GAMES_API } from '../data/sharing'
-import { checkRating, myRating, PACES, SITES, type MyRating } from '../game/share'
+import { checkRating, myRating, PACES, SITES, useSending, type MyRating } from '../game/share'
 import styles from '../styles/components/YourRating.module.scss'
 import { Drawer } from './Drawer'
 import { Segmented } from './Segmented'
 
 /** Optional. A game says more about a bot when the strength of its opponent is known. */
 export function YourRating() {
-  const mine = myRating.use(), id = useId()
-  if (!GAMES_API) return null
+  const mine = myRating.use(), id = useId(), on = useSending()
+  if (!GAMES_API || !on) return null
   const change = (next: Partial<MyRating>) => myRating.set((now) => ({ ...now, ...next }))
   return (
     <Drawer title="Your rating (optional)">
