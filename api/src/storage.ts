@@ -1,17 +1,11 @@
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { text } from 'node:stream/consumers'
 import type { SharedGame } from '@chesslab/shared/game-format'
 import { RestError, type BlockBlobClient, type ContainerClient } from '@azure/storage-blob'
+import { codeOf, EMPTY, nameOfText, StorageError } from './azure'
 
-const codeOf = (e: unknown) => (e instanceof RestError ? e.code ?? String(e.statusCode) : e instanceof Error ? e.name : 'unknown')
-
-/** An error whose text can go into a log. The ones from Azure can hold more than that. */
-export class StorageError extends Error {
-  constructor(doing: string, cause: unknown) { super(`${doing}: ${typeof cause === 'string' ? cause : codeOf(cause)}`) }
-}
-
-/** The same game always gets the same name, so sending it twice stores it once. */
-export const nameOf = (game: SharedGame) => `${createHash('sha256').update(JSON.stringify(game)).digest('hex')}.json`
+/** The same game always gets the same name, because checkGame puts the fields in a fixed order. */
+export const nameOf = (game: SharedGame) => nameOfText(JSON.stringify(game))
 
 /** Adds a blob. The API may do nothing else in this container, so it has to be a single Put Blob call. */
 async function put(waiting: ContainerClient, name: string, body: string): Promise<'added' | 'taken' | 'refused'> {
@@ -34,7 +28,7 @@ export async function addGames(waiting: ContainerClient, games: SharedGame[]): P
   const tries = await Promise.allSettled(games.map((game) => put(waiting, nameOf(game), JSON.stringify(game))))
   const answers = tries.map((t) => { if (t.status === 'rejected') throw t.reason; return t.value })
   if (!answers.includes('refused') || answers.includes('added')) return
-  if ((await put(waiting, `empty-${randomUUID()}`, '')) !== 'added') throw new StorageError('Could not store a game', 'the API is not allowed to')
+  if ((await put(waiting, `${EMPTY}${randomUUID()}`, '')) !== 'added') throw new StorageError('Could not store a game', 'the API is not allowed to')
 }
 
 /** Games a day from everyone together. */

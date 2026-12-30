@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "tests", "api/src", "*.config.ts", "api/*.config.ts"]
+  "include": ["src", "tests", "api/src", "job/src", "*.config.ts", "api/*.config.ts", "job/*.config.ts", "scripts/*.ts"]
 }

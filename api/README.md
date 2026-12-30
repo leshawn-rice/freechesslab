@@ -23,7 +23,7 @@ The website tries once and doesn't look at the answer.
 
 Each game is a file in the container `waiting`, named after the SHA-256 checksum of its text. So a game that is sent twice is stored once. The API may only add files there. It can't read, list, replace or delete them.
 
-If storage refuses a game with a plain "not allowed", that can be a second copy or missing rights. The API then adds an empty file named `empty-…` to find out. Whatever reads the container has to skip those.
+If storage refuses a game with a plain "not allowed", that can be a second copy or missing rights. The API then adds an empty file named `empty-…` to find out. The [monthly job](../job/README.md) deletes those.
 
 It logs only its own errors, such as `Could not store a game: ServerBusy`. Those have no address and nothing from a game. `host.json` turns off the log of requests, because that has the city and country of the sender.
 

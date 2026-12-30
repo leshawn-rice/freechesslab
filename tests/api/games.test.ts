@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { AddressLimit, REQUESTS_A_DAY, senderOf } from '../../api/src/addresses'
 import { checkGame } from '../../api/src/check'
 import { MOST_BYTES, takeGames, type Parts } from '../../api/src/games'
-import { nameOf, StorageError } from '../../api/src/storage'
+import { StorageError } from '../../api/src/azure'
+import { nameOf } from '../../api/src/storage'
 
 const line = (moves: string) => moves.split(' ')
 /** From the app's own example. */

@@ -6,7 +6,8 @@ import { setImmediate } from 'node:timers/promises'
 import { MOST_GAMES, type SharedGame } from '@chesslab/shared/game-format'
 import type { AddressLimit } from './addresses'
 import { checkGame, isKnownFormat, type Source } from './check'
-import { nameOf, StorageError } from './storage'
+import { StorageError } from './azure'
+import { nameOf } from './storage'
 
 /** The most that is read of one request. 20 of the longest games take about 90 KB. */
 export const MOST_BYTES = 100 * 1024

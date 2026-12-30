@@ -28,8 +28,9 @@ The version of the app is the commit under `chesslab` in `package.json`. To upda
 | `npm run preview` | Serves `dist` with the same URLs and security headers as the real host |
 | `npm run build:sharing` | Builds the version that sends finished games into `dist-sharing`, for an API on your computer |
 | `npm run build:api` | Builds the API into `api/dist` |
+| `npm run build:job` | Builds the monthly job into `job/dist` |
 | `npm run typecheck` | Checks the types |
-| `npm test` | Tests the game rules, the bots and the API |
+| `npm test` | Tests the game rules, the bots, the API and the monthly job |
 | `npm run test:e2e` | Tests both versions of the built site in Chrome at desktop and phone size. Run `npm run build` and `npm run build:sharing` first |
 | `npm run release` | Updates the download page after a new release of the app, and `chesslab` in `package.json` if the release has newer code |
 | `npm run release:check` | Fails if the site is behind the app's latest release |
@@ -77,6 +78,7 @@ The build then sends finished games there, shows the notice next to the boards, 
 | `src/game` | The game against a bot, including the worker and the sounds |
 | `src/data` | The FAQ and the current release |
 | `api` | The server that takes finished games |
+| `job` | [Puts those games into one file a month](job/README.md) |
 | `public` | Static files and the config for Azure Static Web Apps |
 
 ## License
