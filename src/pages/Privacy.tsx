@@ -21,7 +21,7 @@ const Games = () => (
       <li>the bot and its rating</li>
       <li>your color, all the moves, the result and how the game ended</li>
       <li>your Lichess or Chess.com rating, if you typed one in, with the site and the time control. It’s rounded to the nearest 100</li>
-      <li>that you played on this site, and which version of ChessLab the bots come from</li>
+      <li>whether you played on this site or in the app, and which version of ChessLab the bots come from</li>
     </ul>
     <p>There’s no name, ID or date in it. Our server uses your IP address to limit how much one person can send, and keeps a scrambled copy in memory for up to a day. The address isn’t saved with the game or written to a log.</p>
     <p>The games are stored on Microsoft Azure in the United States, and each one is deleted within 12 months. They stay private. We only publish totals for each bot, like how many games it won.</p>
