@@ -23,7 +23,7 @@ export function useGame(bot: HouseBot) {
     return games.get()[bot.id]
   }
   // Only what happens here can end a game, so a finished one that was loaded isn't sent again.
-  const play = (uci: string) => shareGame(change((now) => ({ ...now, moves: [...now.moves, uci] })), bot)
+  const play = (uci: string) => void shareGame(change((now) => ({ ...now, moves: [...now.moves, uci] })), bot)
 
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -53,7 +53,7 @@ export function useGame(bot: HouseBot) {
   return {
     game, chess, outcome, myTurn, thinking, error, play,
     start: (color: Side) => change(() => ({ color, moves: [] })),
-    resign: () => { shareGame(change((now) => ({ ...now, resigned: true })), bot); void playSound('loss') },
+    resign: () => { void shareGame(change((now) => ({ ...now, resigned: true })), bot); void playSound('loss') },
     takeBack: back === null ? null : () => change((now) => ({ ...now, moves: now.moves.slice(0, back), tookBack: true })),
     retry: () => setAttempt((n) => n + 1)
   }

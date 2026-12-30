@@ -45,10 +45,24 @@ export function sharedGame(game: Game, bot: Pick<HouseBot, 'id' | 'rating'>, min
   }
 }
 
-/** Sends a game that just ended, if the player lets it. It is tried once and never kept for later, so nothing is left to send after turning it off. */
-export function shareGame(game: Game, bot: HouseBot) {
+/** Seconds to wait before each new try. The API sleeps when nobody uses it, and can need up to a minute to start. */
+const TRY_AGAIN = [20, 120]
+const PATIENCE = 90
+
+/**
+ * Sends a game that just ended, if the player lets it. When the API doesn't answer or has a problem, it tries again while the page is
+ * open. A game that gets there twice is only stored once. Nothing is kept for the next visit.
+ */
+export async function shareGame(game: Game, bot: HouseBot) {
   const shared = GAMES_API && getSending() && sharedGame(game, bot, myRating.get())
   if (!shared) return
-  // Goes on when the page is closed.
-  fetch(GAMES_API!, { method: 'POST', body: JSON.stringify([shared]), headers: { 'Content-Type': 'application/json' }, credentials: 'omit', cache: 'no-store', keepalive: true }).catch(() => undefined)
+  const body = JSON.stringify([shared])
+  for (const wait of [...TRY_AGAIN, null]) {
+    // keepalive: the browser finishes the request when the page is closed.
+    const status = await fetch(GAMES_API!, { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, credentials: 'omit', cache: 'no-store', keepalive: true, signal: AbortSignal.timeout(PATIENCE * 1000) })
+      .then((r) => r.status, () => 0)
+    if (wait === null || (status > 0 && status < 500)) return
+    await new Promise((done) => setTimeout(done, wait * 1000))
+    if (!getSending()) return
+  }
 }
