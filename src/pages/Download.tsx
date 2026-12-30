@@ -22,7 +22,7 @@ export const Download = () => (
       <DownloadCard system="Other Linux" needs="A recent 64-bit system with fuse3" file={appimage} kind="the AppImage">
         <p>This one runs without installing. Make it executable, then start it:</p>
         <code>chmod +x {appimage.name}</code>
-        <p>It’s new, and nobody has tried it on a real desktop yet. If you’re on Ubuntu, use the .deb.</p>
+        <p>If you’re on Ubuntu, use the .deb.</p>
       </DownloadCard>
     </div>
     <div className={styles.notes}>
