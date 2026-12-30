@@ -4,7 +4,7 @@ import { useSettings } from '../settings'
 import { Piece } from './Piece'
 import styles from '../styles/components/Board.module.scss'
 
-/** A board to look at. It stands in for the real one until that has loaded, so nothing on the page moves. */
+/** A board to look at, on the home page. On the other pages it stands in for the real one until that has loaded, so nothing moves. */
 export function StaticBoard({ fen, flipped = false }: { fen: string; flipped?: boolean }) {
   const { board, pieces } = useSettings()
   const colors = boardColors(board)

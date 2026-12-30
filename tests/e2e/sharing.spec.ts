@@ -60,9 +60,7 @@ test('nothing changes for the player when the API is down', async ({ page }) => 
   expect(problems).toEqual([])
 })
 
-test('the notice is next to every board and leads to what is sent', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByLabel('Send my finished games')).toBeChecked()
+test('the notice leads to what is sent', async ({ page }) => {
   await page.goto('/play/pip')
   await page.getByRole('link', { name: 'What’s sent' }).click()
   await expect(page.getByRole('heading', { name: 'Games you finish' })).toBeInViewport()
@@ -88,8 +86,6 @@ test('nothing is sent after it is turned off, and the choice is kept', async ({ 
   await expect(box).toBeChecked()
   await page.waitForTimeout(500)
   expect(sent).toEqual([])
-  await page.goto('/')
-  await expect(box).toBeChecked()
   await page.evaluate((moves) => localStorage.setItem('chesslab.games', JSON.stringify({ pip: { color: 'w', moves } })), MOVES)
   await page.goto('/play/pip')
   await resign(page)

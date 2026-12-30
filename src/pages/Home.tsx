@@ -1,4 +1,3 @@
-import { HOUSE_BOTS } from '@chesslab/shared/bots'
 import { Link } from 'react-router-dom'
 import coach from '../assets/coach.webp'
 import lesson from '../assets/lesson.webp'
@@ -7,38 +6,34 @@ import review from '../assets/review.webp'
 import { BotLadder } from '../components/BotLadder'
 import { Button } from '../components/Button'
 import { Faq } from '../components/Faq'
-import { GameBoard } from '../components/GameBoard'
 import { Screenshot } from '../components/Screenshot'
 import { Section } from '../components/Section'
+import { StaticBoard } from '../components/StaticBoard'
 import { FAQ } from '../data/faq'
 import release from '../data/release.json'
-import { useGame } from '../game/useGame'
 import styles from '../styles/pages/Home.module.scss'
 
-const OPPONENT = HOUSE_BOTS.find((b) => b.id === 'milo')!
+/** Morphy's Opera Game after White castled on move 12. */
+const OPERA_GAME = 'r3kb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R b kq - 2 12'
 
-function Hero() {
-  const state = useGame(OPPONENT)
-  return (
-    <section className={styles.hero} data-theme="dark">
-      <div className={styles.inner}>
-        <div className={styles.words}>
-          <h1>Learn chess for free</h1>
-          <p>ChessLab is a desktop app with chess lessons, puzzles and bots to play against. It starts with how the pieces move and goes up to a rating of about 2000.</p>
-          <div className={styles.actions}>
-            <Button variant="primary" size="lg" to="/download">Download ChessLab</Button>
-            <Button size="lg" to="/play">See all the bots</Button>
-          </div>
-          <p className={styles.version}>Version {release.version}, for Windows 10 and 11 and Linux</p>
+const Hero = () => (
+  <section className={styles.hero} data-theme="dark">
+    <div className={styles.inner}>
+      <div className={styles.words}>
+        <h1>Learn chess for free</h1>
+        <p>ChessLab is a desktop app with chess lessons, puzzles and bots to play against. It starts with how the pieces move and goes up to a rating of about 2000.</p>
+        <div className={styles.actions}>
+          <Button variant="primary" size="lg" to="/download">Download ChessLab</Button>
+          <Button size="lg" to="/play">Play in your browser</Button>
         </div>
-        <div className={styles.board}>
-          <GameBoard bot={OPPONENT} state={state} />
-          <p>{state.game.moves.length ? <Link to={`/play/${OPPONENT.id}`}>Continue this game on a bigger board</Link> : 'You can play Milo right here. You have White.'}</p>
-        </div>
+        <p className={styles.version}>Version {release.version}, for Windows 10 and 11 and Linux</p>
       </div>
-    </section>
-  )
-}
+      <Link className={styles.board} to="/play" aria-label="Play in your browser. The board shows a position from the Opera Game, which Paul Morphy won in 1858.">
+        <StaticBoard fen={OPERA_GAME} />
+      </Link>
+    </div>
+  </section>
+)
 
 export const Home = () => (
   <>

@@ -14,7 +14,7 @@
 .words { > p { margin-top: 20px; max-width: 560px; color: var(--text-2); font-size: 19px; } }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .words .version { margin-top: 18px; color: var(--text-3); font-size: 16px; }
-.board { min-width: 0; > p { min-height: 28px; color: var(--text-2); font-size: 16px; } a { color: var(--accent-text); } }
+.board { display: block; min-width: 0; }
 
 // The stairs stand on the edge of the next band.
 .ladder section { padding-bottom: 0; }

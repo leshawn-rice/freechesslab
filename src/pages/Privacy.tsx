@@ -5,7 +5,7 @@ import { GAMES_API, GAMES_SINCE } from '../data/sharing'
 import { CONTACT, SITE_SOURCE } from '../site'
 
 /** The day the text below last changed in a way that matters. When games are sent, their own date counts if it is later. */
-const WRITTEN = '2026-12-29'
+const WRITTEN = '2026-12-30'
 const EFFECTIVE = GAMES_API && GAMES_SINCE > WRITTEN ? GAMES_SINCE : WRITTEN
 const HISTORY = `${SITE_SOURCE}/commits/main/src/pages/Privacy.tsx`
 
@@ -21,7 +21,7 @@ const Games = () => (
       <li>the bot and its rating</li>
       <li>your color, all the moves, the result and how the game ended</li>
       <li>your Lichess or Chess.com rating, if you typed one in, with the site and the time control. It’s rounded to the nearest 100</li>
-      <li>which version of ChessLab the bots come from</li>
+      <li>that you played on this site, and which version of ChessLab the bots come from</li>
     </ul>
     <p>There’s no name, ID or date in it. Our server uses your IP address to limit how much one person can send, and keeps a scrambled copy in memory for up to a day. The address isn’t saved with the game or written to a log.</p>
     <p>The games are stored on Microsoft Azure in the United States, and each one is deleted within 12 months. They stay private. We only publish totals for each bot, like how many games it won.</p>
@@ -50,7 +50,7 @@ export const Privacy = () => (
       {GAMES_API && <Games />}
 
       <h2>What our host handles</h2>
-      <p>The site is hosted on Microsoft Azure. Microsoft gets your IP address and basic details about your browser when you load a page, and may keep its own technical records. That can happen outside your country. We don’t keep visitor logs, only totals like the number of requests. <Out to="https://www.microsoft.com/privacy/privacystatement">Microsoft’s privacy statement</Out> has the details.</p>
+      <p>The site is hosted on Microsoft Azure. Microsoft gets your IP address and basic details about your browser when you load a page{GAMES_API && ' or a game is sent to us'}, and may keep its own technical records. That can happen outside your country. We don’t keep visitor logs, only totals like the number of requests. <Out to="https://www.microsoft.com/privacy/privacystatement">Microsoft’s privacy statement</Out> has the details.</p>
 
       <h2>Tracking</h2>
       <p>We don’t track you, and no other company can do it through this site. That’s why it works the same with or without a “Do Not Track” signal. We don’t sell personal information or share it for advertising.</p>

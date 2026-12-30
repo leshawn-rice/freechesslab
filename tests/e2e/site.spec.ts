@@ -20,7 +20,7 @@ for (const path of ['/', '/play', '/play/pip', '/download', '/faq', '/privacy'])
   test(`${path} loads, has one heading and fits the screen`, async ({ page }) => {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
-    if (path === '/' || path.includes('pip')) await expect(page.locator('[data-square="e2"]')).toBeVisible()
+    if (path.includes('pip')) await expect(page.locator('[data-square="e2"]')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
     // The developer doesn't want to be named on the site. Links to GitHub have the account in their address, but no text shows it.
     await expect(page.locator('body')).not.toContainText(/leshawn/i)
@@ -63,12 +63,20 @@ test('a move can be typed', async ({ page, isMobile }) => {
   await expect(moves(page).first()).toHaveText('Nf3')
 })
 
-test('the board on the start page plays', async ({ page }) => {
+test('the board on the home page is a picture that leads to the bots', async ({ page }) => {
+  const loaded: string[] = []
+  page.on('request', (r) => loaded.push(r.url()))
   await page.goto('/')
-  await move(page, 'e2', 'e4')
-  await expect.poll(() => page.getByTestId('board').getAttribute('data-fen')).toContain(' w ')
-  await page.getByRole('link', { name: /Continue this game/ }).click()
-  await expect(moves(page)).toHaveCount(2)
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('[data-square]')).toHaveCount(0)
+  await expect(page.getByLabel('Send my finished games')).toHaveCount(0)
+  // Neither the real board nor the bots are needed here.
+  expect(loaded.filter((url) => /Board|worker|sound/i.test(url))).toEqual([])
+  await page.getByRole('link', { name: /The board shows a position/ }).click()
+  await expect(page).toHaveURL('/play')
+  await page.goBack()
+  await page.getByRole('link', { name: 'Play in your browser', exact: true }).click()
+  await expect(page).toHaveURL('/play')
 })
 
 test('damaged saved data does not stop the site', async ({ page }) => {
@@ -79,7 +87,7 @@ test('damaged saved data does not stop the site', async ({ page }) => {
   })
   for (const path of ['/', '/play/pip']) {
     await page.goto(path)
-    await expect(page.locator('[data-square="e2"]')).toBeVisible()
+    if (path !== '/') await expect(page.locator('[data-square="e2"]')).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('data-theme', /^(light|dark)$/)
   }
 })
