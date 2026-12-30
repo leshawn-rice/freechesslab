@@ -1,8 +1,9 @@
 // Gets @chesslab/shared, the parts of the desktop app that this site uses. The app builds the package itself. This runs that
-// build at the commit under "chesslab" in package.json and unpacks the result into .shared/package.
+// build at the commit under "chesslab" in package.json, unpacks the result into .shared/package and links it into node_modules.
+// It is not among the dependencies in package.json, because Dependabot stops at a package that is not in the repository.
 // CHESSLAB_APP can name a local copy of the app's repository, to get a commit that is not on GitHub.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..'), shared = join(root, '.shared')
@@ -10,7 +11,16 @@ const app = join(shared, 'app'), out = join(shared, 'package'), stamp = join(sha
 const { commit } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).chesslab
 if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('"chesslab.commit" in package.json has to be a full commit id.')
 
+/** npm removes the link whenever it installs something, so this runs after every install. */
+function link() {
+  const scope = join(root, 'node_modules/@chesslab')
+  rmSync(scope, { recursive: true, force: true })
+  mkdirSync(scope, { recursive: true })
+  symlinkSync(out, join(scope, 'shared'), 'junction')
+}
+
 if (existsSync(join(out, 'package.json')) && existsSync(stamp) && readFileSync(stamp, 'utf8') === commit) {
+  link()
   console.log(`@chesslab/shared is already there from ${commit.slice(0, 7)}.`)
   process.exit()
 }
@@ -31,4 +41,5 @@ execFileSync('tar', ['-xzf', `app/release/${file}`, '--strip-components=1', '-C'
 // The app's own packages take up a lot of space and are not needed any more.
 rmSync(app, { recursive: true, force: true, maxRetries: 3 })
 writeFileSync(stamp, commit)
+link()
 console.log(`Unpacked ${file} from ${commit.slice(0, 7)}.`)

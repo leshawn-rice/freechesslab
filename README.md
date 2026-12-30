@@ -9,14 +9,13 @@ There is no server code. The bots run in a web worker, and games are saved in th
 You need Node.js 22.12 or newer.
 
 ```
-npm run shared
 npm install
 npm run dev
 ```
 
-Run `npm run shared` first. The bots, opening book, pieces, sounds and colors come from the app, as a package called `@chesslab/shared`. The script downloads the app's code, builds the package and puts it in `.shared`. That takes a minute or two the first time.
+The bots, opening book, pieces, sounds and colors come from the app, as a package called `@chesslab/shared`. `npm install` downloads the app's code, builds the package and puts it in `.shared`. That takes a minute or two the first time. `npm run shared` does only this step.
 
-The version of the app is the commit under `chesslab` in `package.json`. To update it, change the commit and run the script again. If the commit isn't on GitHub yet, set `CHESSLAB_APP` to the path of your local copy of the app's repository.
+The version of the app is the commit under `chesslab` in `package.json`. To update it, change the commit and run `npm run shared`. If the commit isn't on GitHub yet, set `CHESSLAB_APP` to the path of your local copy of the app's repository.
 
 | Command | What it does |
 | --- | --- |
@@ -32,11 +31,22 @@ The version of the app is the commit under `chesslab` in `package.json`. To upda
 
 | Workflow | When | What it does |
 | --- | --- | --- |
-| Tests | Every push and pull request | Types, tests, a build and the browser tests |
+| Tests | Every push and pull request | Types, tests, a build and the browser tests. On `main` it can also put the site online, see below |
 | Dependencies | When packages or workflows change, and every Monday | Looks for packages with known vulnerabilities and checks their signatures. On Mondays it also runs `npm run release:check` |
 | Code scanning | Every push to `main`, every pull request, and every Monday | Looks for security mistakes in the code and the workflows with CodeQL |
 
 Dependabot opens pull requests with updates for the npm packages and the actions every Monday. It can't update `@chesslab/shared`, because that package isn't on npm. `npm run release` does that.
+
+## Put it online
+
+The `deploy` job in `.github/workflows/tests.yml` uploads the tested build to Azure Static Web Apps. It is off until the repository variable `WEBSITE_DEPLOY` is `on`. Before turning it on:
+
+1. Create the environment `website` on GitHub with a required reviewer, and allow only the branch `main`.
+2. Add these variables to that environment: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP` and `STATIC_WEB_APP_NAME`. None of them is a secret.
+
+Then every push to `main` waits for an approval after the tests. A newer push replaces one that is still waiting.
+
+After the first upload, check that `/.auth/me` and `/.auth/login/github` answer with 404 and that an unknown page shows the site's own 404 page.
 
 ## Where things are
 
