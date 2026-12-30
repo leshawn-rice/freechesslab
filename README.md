@@ -71,7 +71,7 @@ After that, a push asks for approval only when that app's build changed since th
 
 ## Sending games
 
-`.env.production` has the address that finished games go to, and the day it started. The build then shows the checkbox under the boards, uses the texts about it in the FAQ and the privacy policy, and allows the address in the security headers. To stop sending, delete the file and change `WRITTEN` in the privacy policy to that day.
+`.env.production` has the address that finished games go to, and the day it started. The build then shows the checkbox under the boards, uses the texts about it in the FAQ and the privacy policy, and allows the address in the security headers. To stop sending, delete the file and change `WRITTEN` in the privacy policy to that day. The policy's entry about sharing games from the app points to the section about games, so that has to stay.
 
 The development server sends nothing. The browser tests use `npm run build:sharing`, which sends to your own computer.
 

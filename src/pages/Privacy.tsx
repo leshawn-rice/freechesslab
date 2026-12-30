@@ -59,24 +59,25 @@ export const Privacy = () => (
       <p>The downloads, the source code and the bug reports are on GitHub, and <Out to="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</Out> applies there. We can see how often a file was downloaded, but not by whom.</p>
 
       <h2>The ChessLab app</h2>
-      <p>The app has no accounts and collects no usage statistics. Your games, progress and settings are in a file on your computer. Version 0.10 goes online only for these things:</p>
+      <p>The app has no accounts and collects no usage statistics. Your games, progress and settings are in a file on your computer. Version 0.11 goes online only for these things:</p>
       <ul>
         <li><b>Importing games:</b> the username you type goes to Chess.com or Lichess.</li>
         <li><b>Video lessons:</b> the player comes from YouTube, which can see that you watch.</li>
         <li><b>Online language models:</b> if you set one up, the service you chose gets what you type to the coach, facts about your moves and your API key for it. A model that plays as a bot gets the moves of that game.</li>
         <li><b>Downloads:</b> the coach’s model comes from Hugging Face, and the endgame tables come from Lichess.</li>
         <li><b>Updates:</b> the app asks GitHub for the list of versions when you press “Check for updates”.</li>
+        <li><b>Sharing games:</b> this is off unless you turn it on in the app. Then the games you finish against the built-in bots go to our server, a day after you play them at the earliest. Games you played before that, or with hints, aren’t sent. Each one has what’s listed under <a href="#games">Games you finish</a>, plus the clock you picked, your ChessLab rating rounded to the nearest 100, and a rating from Lichess or Chess.com if you linked one. The same rules for storing and deleting apply. You can turn it off in the app at any time.</li>
       </ul>
-      <p>Each of these services sees your IP address and has its own privacy policy. Under <b>Privacy</b> in the app’s settings you can read exactly what’s sent, and turn the internet off for ChessLab. The switch doesn’t cover chess engines you add yourself.</p>
+      <p>The other services see your IP address too, and each has its own privacy policy. Under <b>Privacy</b> in the app’s settings you can read exactly what’s sent, and turn the internet off for ChessLab. The switch doesn’t cover chess engines you add yourself.</p>
 
       <h2>Children</h2>
       <p>We don’t ask anyone for a name, an age or contact details. If you think a child has given us personal information, for example in a GitHub issue, tell us and we’ll delete it where we can.</p>
 
       <h2>Why we’re allowed to use this data</h2>
-      <p>Some laws, like the GDPR in Europe, ask for a legal reason to use personal data. Ours is called “legitimate interests”. We need your IP address to show you the site and protect it from attacks. {GAMES_API && 'We use finished games, and the address they come from, to rate the bots and to stop people from flooding the server. '}If you write to us, we use what you wrote to answer you.</p>
+      <p>Some laws, like the GDPR in Europe, ask for a legal reason to use personal data. Ours is called “legitimate interests”. We need your IP address to show you the site and protect it from attacks. {GAMES_API && 'We use finished games, and the address they come from, to rate the bots and to stop people from flooding the server. '}If you share games from the app, we use them because you agreed to it there. If you write to us, we use what you wrote to answer you.</p>
 
       <h2>Your rights</h2>
-      <p>Depending on where you live, you may have the right to see what we know about you, get a copy, and have it corrected or deleted. You may also have the right to object to how we use it, or to have us limit that. {GAMES_API && 'For your games, the checkbox under the board does this right away. '}You can ask us wherever you live, and we won’t treat you differently for it. We usually can’t tell which data is yours, because we have no accounts{GAMES_API ? ' and the games have no names' : ' and keep no list of visitors'}.</p>
+      <p>Depending on where you live, you may have the right to see what we know about you, get a copy, and have it corrected or deleted. You may also have the right to object to how we use it, or to have us limit that. {GAMES_API && 'For your games, the checkbox under the board and the setting in the app do this right away. '}You can ask us wherever you live, and we won’t treat you differently for it. We usually can’t tell which data is yours, because we have no accounts{GAMES_API ? ' and the games have no names' : ' and keep no list of visitors'}.</p>
       <p>You can also complain to the authority where you live, like your country’s <Out to="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">data protection authority</Out> in the European Union or the <Out to="https://oag.ca.gov/contact/consumer-complaint-against-business-or-company">Attorney General</Out> in California.</p>
 
       <h2 id="contact">Contact</h2>
