@@ -26,10 +26,10 @@ function Result({ bot, state: { game, outcome, start } }: Pick<Props, 'bot' | 's
       <p>{outcome.how}.</p>
       <div className={styles.row}>
         <Button variant="primary" onClick={() => start(game.color)}>Play again</Button>
-        <Button onClick={() => void copy()}>{copied ? 'Copied' : 'Copy the game'}</Button>
+        <Button onClick={() => void copy()}>{copied ? 'Copied' : 'Copy PGN'}</Button>
       </div>
-      {outcome.result === 'won' && next && <p>Next is <Link to={`/play/${next.id}`}>{next.name}, rated {next.rating}</Link>.</p>}
-      <p>The <Link to="/download">app</Link> can go through a game with you and show where it turned. Copy this one and import it there.</p>
+      {outcome.result === 'won' && next && <p>The next one up is <Link to={`/play/${next.id}`}>{next.name} ({next.rating})</Link>.</p>}
+      <p>To see your mistakes, copy the PGN and import it into the <Link to="/download">app</Link>.</p>
     </div>
   )
 }
@@ -44,7 +44,7 @@ export function GamePanel({ bot, state, ply, onPly, onFlip }: Props) {
     { label: 'Start of the game', Icon: ChevronFirst, to: 0, off: ply === 0 },
     { label: 'Move back', Icon: ChevronLeft, to: ply - 1, off: ply === 0 },
     { label: 'Move forward', Icon: ChevronRight, to: ply + 1, off: ply === total },
-    { label: 'Latest move', Icon: ChevronLast, to: total, off: ply === total }
+    { label: 'Last move', Icon: ChevronLast, to: total, off: ply === total }
   ]
   return (
     <aside className={styles.panel} aria-label="Game">
@@ -54,17 +54,17 @@ export function GamePanel({ bot, state, ply, onPly, onFlip }: Props) {
         <p>{bot.blurb}</p>
       </div>
       <Result bot={bot} state={state} />
-      {error && <div className={styles.error} role="alert"><p>{bot.name} could not move. {error}</p><Button onClick={retry}>Try again</Button></div>}
+      {error && <div className={styles.error} role="alert"><p>{bot.name} couldn’t make a move. {error}</p><Button onClick={retry}>Try again</Button></div>}
       {total > 0 ? <MoveList moves={chess.history()} ply={ply} onPly={onPly} /> : (
         <div className={styles.setup}>
           <Segmented label="You play" value={game.color} options={SIDES} onChange={start} />
-          <p>{game.color === 'w' ? 'Make a move to start. Drag a piece, click it and then its square, or type a move such as Nf3.' : `${bot.name} moves first.`}</p>
+          <p>{game.color === 'w' ? 'You move first. Drag a piece, or click it and then the square you want. You can also type moves, like Nf3.' : `${bot.name} moves first.`}</p>
         </div>
       )}
       <div className={styles.foot}>
         <div className={styles.row}>
           {steps.map(({ label, Icon, to, off }) => <Button key={label} aria-label={label} disabled={off} onClick={() => onPly(to)}><Icon size={20} aria-hidden /></Button>)}
-          <Button aria-label="Turn the board around" onClick={onFlip}><ArrowDownUp size={18} aria-hidden /></Button>
+          <Button aria-label="Flip the board" onClick={onFlip}><ArrowDownUp size={18} aria-hidden /></Button>
         </div>
         {!outcome && total > 0 && (confirming
           ? <div className={styles.row}><Button onClick={() => setConfirming(false)}>Keep playing</Button><Button onClick={() => { setConfirming(false); resign() }}>Yes, resign</Button></div>

@@ -10,25 +10,25 @@ const released = new Date(`${release.date}T12:00:00Z`).toLocaleDateString('en-US
 
 export const Download = () => (
   <>
-    <PageHead title="Download ChessLab">Version {release.version}, released on {released}. Everything is included except language models for the coach, which are optional.</PageHead>
+    <PageHead title="Download ChessLab">The current version is {release.version}, released on {released}. Language models for the coach are optional and not included in the download.</PageHead>
     <div className={styles.cards}>
       <DownloadCard system="Windows" needs="Windows 10 or 11, 64-bit" file={windows} kind="the installer">
-        <p>Run the file. The installer is not signed, so Windows shows a warning. Choose <b>More info</b>, then <b>Run anyway</b>.</p>
+        <p>Run the installer. It isn’t signed, so Windows shows a warning. Click <b>More info</b>, then <b>Run anyway</b>.</p>
       </DownloadCard>
       <DownloadCard system="Ubuntu" needs="Ubuntu 24.04, 64-bit" file={deb} kind="the .deb">
-        <p>Install it from the folder you saved it in:</p>
+        <p>Open a terminal in the folder with the file and run:</p>
         <code>sudo apt install ./{deb.name}</code>
       </DownloadCard>
       <DownloadCard system="Other Linux" needs="A recent 64-bit system with fuse3" file={appimage} kind="the AppImage">
-        <p>Make the file executable and start it. Nothing is installed.</p>
+        <p>This one runs without installing. Make it executable, then start it:</p>
         <code>chmod +x {appimage.name}</code>
-        <p>Nobody has tried it on a real desktop yet. On Ubuntu, use the .deb.</p>
+        <p>It’s new, and nobody has tried it on a real desktop yet. If you’re on Ubuntu, use the .deb.</p>
       </DownloadCard>
     </div>
     <div className={styles.notes}>
       <section><h2>Updating</h2><p>Save a backup in Settings, then install the new version over the old one. Your games and settings stay.</p></section>
-      <section><h2>What is new</h2><p>The <a href={release.notes}>release notes</a> list what changed in {release.version}. Older versions are on <a href={LINKS.releases}>GitHub</a>.</p></section>
-      <section><h2>On a Mac or a phone</h2><p>There is no app for those. You can <Link to="/play">play the bots here</Link> in the browser.</p></section>
+      <section><h2>Changes</h2><p>See the <a href={release.notes}>release notes for {release.version}</a>. Older versions are on the <a href={LINKS.releases}>releases page</a>.</p></section>
+      <section><h2>Mac and phones</h2><p>There’s no app for these yet, but you can <Link to="/play">play the bots in your browser</Link>.</p></section>
     </div>
   </>
 )

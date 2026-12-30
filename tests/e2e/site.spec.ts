@@ -63,6 +63,6 @@ test('the board on the start page plays', async ({ page }) => {
   await page.goto('/')
   await move(page, 'e2', 'e4')
   await expect.poll(() => page.getByTestId('board').getAttribute('data-fen')).toContain(' w ')
-  await page.getByRole('link', { name: /Go on with this game/ }).click()
+  await page.getByRole('link', { name: /Continue this game/ }).click()
   await expect(moves(page)).toHaveCount(2)
 })

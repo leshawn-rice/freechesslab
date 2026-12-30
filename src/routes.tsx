@@ -12,12 +12,12 @@ export interface Page { path: string; title: string; description: string; elemen
 
 /** Every page. The router, the page titles, the build and the sitemap all read this list. */
 export const PAGES: Page[] = [
-  { path: '/', title: 'ChessLab: free chess lessons, bots and a coach', description: 'ChessLab is a free, open-source app for Windows and Linux that teaches chess with lessons, bots and a coach. Play thirteen of its bots in the browser.', element: <Home /> },
-  { path: '/play', title: 'Play chess against a bot | ChessLab', description: 'Thirteen chess bots rated from about 100 to 2150, each with its own style. Free, in the browser, without an account.', element: <Play /> },
+  { path: '/', title: 'ChessLab: free software for learning chess', description: 'ChessLab is a free, open-source desktop app with chess lessons, puzzles and bots to play against. You can also play 13 of the bots in your browser.', element: <Home /> },
+  { path: '/play', title: 'Play chess against bots | ChessLab', description: 'Play chess in your browser against 13 bots, rated from about 100 to 2150. You don’t need an account.', element: <Play /> },
   // The key gives each bot a page of its own, so nothing of the last game is left over.
   ...HOUSE_BOTS.map((bot) => ({ path: `/play/${bot.id}`, title: `Play ${bot.name}, rated ${bot.rating} | ChessLab`, description: bot.blurb, element: <GamePage key={bot.id} bot={bot} /> })),
-  { path: '/download', title: 'Download ChessLab for Windows and Linux', description: 'Download the free ChessLab app for Windows 10 and 11, Ubuntu and other Linux systems.', element: <Download /> },
-  { path: '/faq', title: 'Questions and answers | ChessLab', description: 'Is ChessLab free, what does it run on, how strong are the bots, and what happens to your games.', element: <FaqPage /> },
-  { path: '/privacy', title: 'Privacy | ChessLab', description: 'What this site and the ChessLab app keep, and what they send.', element: <Privacy /> }
+  { path: '/download', title: 'Download ChessLab for Windows and Linux', description: 'Download ChessLab for Windows 10 and 11, Ubuntu or other Linux distributions.', element: <Download /> },
+  { path: '/faq', title: 'FAQ | ChessLab', description: 'Answers about the price, supported systems, bot ratings, updates and where your games are saved.', element: <FaqPage /> },
+  { path: '/privacy', title: 'Privacy | ChessLab', description: 'What this site and the ChessLab app save, and what they send over the internet.', element: <Privacy /> }
 ]
 export const NOT_FOUND: Page = { path: '*', title: 'Page not found | ChessLab', description: '', element: <NotFound /> }

@@ -18,9 +18,9 @@ export function replay(moves: string[]): Chess {
 export function outcomeOf({ color, resigned }: Game, chess: Chess): Outcome | null {
   if (chess.isCheckmate()) return { result: chess.turn() === color ? 'lost' : 'won', how: 'Checkmate' }
   if (chess.isStalemate()) return { result: 'draw', how: 'Stalemate' }
-  if (chess.isInsufficientMaterial()) return { result: 'draw', how: 'Not enough pieces to mate' }
+  if (chess.isInsufficientMaterial()) return { result: 'draw', how: 'Insufficient material' }
   if (chess.isThreefoldRepetition()) return { result: 'draw', how: 'Threefold repetition' }
-  if (chess.isDraw()) return { result: 'draw', how: 'Fifty moves without progress' }
+  if (chess.isDraw()) return { result: 'draw', how: 'Fifty-move rule' }
   return resigned ? { result: 'lost', how: 'You resigned' } : null
 }
 

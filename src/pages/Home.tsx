@@ -23,17 +23,17 @@ function Hero() {
     <section className={styles.hero} data-theme="dark">
       <div className={styles.inner}>
         <div className={styles.words}>
-          <h1>Learn chess with lessons, bots and a coach</h1>
-          <p>ChessLab is a free, open-source app for Windows and Linux. It takes you from the first move to a rating of about 2000. You need no account, and your games stay on your computer.</p>
+          <h1>Free software for learning chess</h1>
+          <p>ChessLab is a desktop app with chess lessons, puzzles and bots to play against. It starts with how the pieces move and goes up to a rating of about 2000. There’s no account to make, and your games are saved on your own computer.</p>
           <div className={styles.actions}>
             <Button variant="primary" size="lg" to="/download">Download ChessLab</Button>
-            <Button size="lg" to="/play">Choose a bot to play</Button>
+            <Button size="lg" to="/play">See all the bots</Button>
           </div>
-          <p className={styles.version}>Version {release.version} for Windows 10 and 11, Ubuntu and other Linux systems</p>
+          <p className={styles.version}>Version {release.version}, for Windows 10 and 11 and Linux</p>
         </div>
         <div className={styles.board}>
           <GameBoard bot={OPPONENT} state={state} />
-          <p>{state.game.moves.length ? <Link to={`/play/${OPPONENT.id}`}>Go on with this game on the big board</Link> : 'This board works. Make a move and Milo answers.'}</p>
+          <p>{state.game.moves.length ? <Link to={`/play/${OPPONENT.id}`}>Continue this game on a bigger board</Link> : 'You can play Milo right here. You have White.'}</p>
         </div>
       </div>
     </section>
@@ -44,31 +44,31 @@ export const Home = () => (
   <>
     <Hero />
     <div className={styles.ladder}>
-      <Section title="Thirteen characters to beat" intro="Each has favorite openings, a style and habits you can learn to use. They run in your browser, so you can play right away.">
+      <Section title="Play the bots in your browser" intro="These 13 bots come from the app. Most of them have favorite openings and something they tend to overlook. The numbers are estimated ratings.">
         <BotLadder />
       </Section>
     </div>
-    <Section title="What the app adds" tone="raised">
+    <Section title="What’s in the app" tone="raised">
       <div className={styles.shots}>
-        <Screenshot src={lesson} alt="A lesson in ChessLab. The board shows a position, and beside it is the task: force the king away from the pawn it protects." title="Lessons you play">
-          You move the pieces yourself, find out why a wrong try is wrong, and play endings out against a bot. Courses go from how the pieces move to strategy and endgames.
+        <Screenshot src={lesson} alt="A lesson in ChessLab. The board shows a position, and beside it is the task: force the king away from the pawn it protects." title="Lessons">
+          You make the moves on the board. If you try a wrong one, the lesson tells you why it doesn’t work. Some endings you have to play out against a bot. The first lessons cover how the pieces move, and later ones get into strategy and endgames.
         </Screenshot>
-        <Screenshot src={coach} alt="A game with the coach in ChessLab. The coach comments on the last move beside the board." title="A coach that checks its facts">
-          The coach plays at the level you pick and talks about your moves. What it says rests on Stockfish, one of the strongest chess engines. It works without a language model, and you can add one for fuller answers.
+        <Screenshot src={coach} alt="A game with the coach in ChessLab. The coach comments on the last move beside the board." title="Coach">
+          You play a game against the coach at a level you choose, and it comments on your moves. It uses Stockfish, a very strong chess engine, to work out what was good or bad. You can connect a language model so that it understands more of your questions, but you don’t have to.
         </Screenshot>
-        <Screenshot src={review} alt="The review of a finished game in ChessLab. A rook move is marked as a blunder, and a chart shows how the chances changed." title="See where a game turned">
-          Stockfish looks through your finished games and marks the moves that cost you something. Try those moves again, or play on from there. Games from Chess.com and Lichess work too.
+        <Screenshot src={review} alt="The review of a finished game in ChessLab. A rook move is marked as a blunder, and a chart shows how the chances changed." title="Game review">
+          After a game, Stockfish goes through it and marks your mistakes. You can try those moves again or play on from that position. It also works with games you import from Chess.com or Lichess.
         </Screenshot>
-        <Screenshot src={practice} alt="The practice page in ChessLab, with ten positions for today at the top and other exercises below." title="Practice from your own mistakes">
-          ChessLab finds what goes wrong most often in your games and picks what to work on. There are about 24,500 puzzles, an opening trainer, and drills for calculation and seeing the board.
+        <Screenshot src={practice} alt="The practice page in ChessLab, with ten positions for today at the top and other exercises below." title="Practice">
+          ChessLab keeps track of the mistakes you make most and picks exercises for them. You can also just do puzzles. There are about 24,500, taken from Lichess. The opening trainer is here too.
         </Screenshot>
       </div>
     </Section>
     <Section title="Common questions">
       <Faq questions={FAQ.filter((q) => q.first)} />
-      <div className={styles.more}><Button to="/faq">All questions</Button></div>
+      <div className={styles.more}><Button to="/faq">See all questions</Button></div>
     </Section>
-    <Section title="Get ChessLab" tone="field" intro="Free, with no account and no ads. The download is about 470 MB, because Stockfish, Maia, the puzzles and the coach’s voices are included.">
+    <Section title="Get the app" tone="field" intro="The download is about 470 MB because Stockfish, Maia, the puzzles and the coach’s voices are included.">
       <Button variant="primary" size="lg" to="/download">Download ChessLab</Button>
     </Section>
   </>

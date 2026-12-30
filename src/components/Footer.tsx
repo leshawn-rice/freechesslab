@@ -4,9 +4,9 @@ import styles from '../styles/components/Footer.module.scss'
 import { Logo } from './Logo'
 
 const OUTSIDE = [
-  { href: APP_SOURCE, label: 'Source of the app' },
-  { href: SITE_SOURCE, label: 'Source of this site' },
-  { href: LINKS.issues, label: 'Report a problem' }
+  { href: APP_SOURCE, label: 'App source code' },
+  { href: SITE_SOURCE, label: 'Website source code' },
+  { href: LINKS.issues, label: 'Report a bug' }
 ]
 
 export const Footer = () => (
@@ -14,7 +14,7 @@ export const Footer = () => (
     <div className={styles.inner}>
       <div className={styles.about}>
         <Logo />
-        <p>Free and open-source software under the <a href={LINKS.license}>GNU AGPL</a>, version 3 or later.</p>
+        <p>ChessLab is free software, licensed under the <a href={LINKS.license}>GNU AGPL</a>.</p>
       </div>
       <nav aria-label="Footer">
         <ul>{[...NAV, { to: '/privacy', label: 'Privacy' }].map(({ to, label }) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul>
