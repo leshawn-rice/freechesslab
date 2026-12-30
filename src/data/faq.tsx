@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Question } from '../components/Faq'
 import { APP_SOURCE, LINKS } from '../site'
+import { GAMES_API } from './sharing'
 
 /** The home page shows those marked `first`. */
 export const FAQ: Array<Question & { first?: boolean }> = [
@@ -17,7 +18,9 @@ export const FAQ: Array<Question & { first?: boolean }> = [
   { q: 'Does it work offline?', a: <p>Yes, once it’s installed. You need a connection for the video courses, for importing games and for downloads. If you connect the coach to an online language model, that needs one too.</p> },
   { q: 'Can I import my games from Chess.com or Lichess?', a: <p>Yes, in the app. Open <b>My games</b>, choose <b>Import games</b> and type your username, or pick PGN files. Imported games also count when the app decides what you should practice.</p> },
   { q: 'How do I update?', a: <p>Save a backup in Settings, then install the new version over the old one. Your games and settings stay. The app doesn’t look for updates by itself, so use <b>Check for updates</b> in Settings now and then.</p> },
-  { q: 'Where do the games I play here go?', a: <p>They stay in your browser. It keeps your latest game against each bot, so you can close the page and finish later. The site doesn’t send them anywhere. The <Link to="/privacy">privacy page</Link> has the details.</p> },
+  { q: 'Where do the games I play here go?', a: GAMES_API
+    ? <p>Your browser keeps your latest game against each bot, so you can close the page and finish later. When a game is over, it’s also sent to our server without your name, so we can check how strong the bots really are. The <Link to="/privacy#games">privacy page</Link> says what’s in it and how long we keep it.</p>
+    : <p>They stay in your browser. It keeps your latest game against each bot, so you can close the page and finish later. The site doesn’t send them anywhere. The <Link to="/privacy">privacy page</Link> has the details.</p> },
   { q: 'Was ChessLab made with AI?', a: <p>Partly. AI tools were used to help write it. All of the code is public if you want to look at it.</p> },
   { q: 'Where do I report a bug?', a: <p>Open an <a href={LINKS.issues}>issue on GitHub</a>. If it’s a security problem, use the <a href={LINKS.security}>private form</a> so it isn’t public before it’s fixed.</p> }
 ]

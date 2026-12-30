@@ -2,6 +2,7 @@ import { HOUSE_BOTS, type HouseBot } from '@chesslab/shared/bots'
 import { ArrowDownUp, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Flag, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import type { Ending } from '../game/ending'
 import { sideName, toPgn, type Side } from '../game/game'
 import type { GameState } from '../game/useGame'
 import { BoardSettings } from './BoardSettings'
@@ -9,9 +10,11 @@ import { Button } from './Button'
 import styles from '../styles/components/GamePanel.module.scss'
 import { MoveList } from './MoveList'
 import { Segmented } from './Segmented'
+import { YourRating } from './YourRating'
 
 interface Props { bot: HouseBot; state: GameState; ply: number; onPly: (ply: number) => void; onFlip: () => void }
 
+const ENDINGS: Partial<Record<Ending, string>> = { Resignation: 'You resigned', Repetition: 'Threefold repetition', '50-move rule': 'Fifty-move rule' }
 const RESULTS = { won: 'You won', lost: 'You lost', draw: 'Draw' }
 const SIDES: Array<[Side, string]> = [['w', 'White'], ['b', 'Black']]
 
@@ -23,7 +26,7 @@ function Result({ bot, state: { game, outcome, start } }: Pick<Props, 'bot' | 's
   return (
     <div className={`${styles.result} ${styles[outcome.result]}`} role="status">
       <h2>{RESULTS[outcome.result]}</h2>
-      <p>{outcome.how}.</p>
+      <p>{ENDINGS[outcome.ending] ?? outcome.ending}.</p>
       <div className={styles.row}>
         <Button variant="primary" onClick={() => start(game.color)}>Play again</Button>
         <Button onClick={() => void copy()}>{copied ? 'Copied' : 'Copy PGN'}</Button>
@@ -73,6 +76,7 @@ export function GamePanel({ bot, state, ply, onPly, onFlip }: Props) {
               <Button onClick={() => setConfirming(true)}><Flag size={18} aria-hidden /> Resign</Button>
             </div>)}
         <BoardSettings />
+        <YourRating />
         <p className="sr">You play {sideName(game.color)}.</p>
       </div>
     </aside>

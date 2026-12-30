@@ -25,10 +25,10 @@ describe('the bots', () => {
 
 describe('the end of a game', () => {
   it('goes to the side that gave mate', () => {
-    expect(outcome(game('w', FOOLS_MATE))).toEqual({ result: 'lost', how: 'Checkmate' })
+    expect(outcome(game('w', FOOLS_MATE))).toEqual({ result: 'lost', ending: 'Checkmate' })
     expect(outcome(game('b', FOOLS_MATE))?.result).toBe('won')
   })
-  it('sees a repetition', () => expect(outcome(game('w', 'g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8'))?.how).toBe('Threefold repetition'))
+  it('sees a repetition', () => expect(outcome(game('w', 'g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8'))?.ending).toBe('Repetition'))
   it('counts a resignation as a loss', () => expect(outcome(game('b', 'e2e4', true))?.result).toBe('lost'))
   it('is not there while the game goes on', () => expect(outcome(game('w', 'e2e4'))).toBeNull())
 })

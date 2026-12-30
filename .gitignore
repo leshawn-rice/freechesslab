@@ -1,6 +1,7 @@
 node_modules/
 dist/
-dist-server/
+dist-*/
+local.settings.json
 .shared/
 test-results/
 playwright-report/

@@ -1,0 +1,43 @@
+// Sends finished games to the API, to find out how strong the bots are against people. Privacy.tsx says what is sent.
+import type { HouseBot } from '@chesslab/shared/bots'
+import { GAME_FORMAT, MOST_MOVES, type SharedGame } from '@chesslab/shared/game-format'
+import { version } from '@chesslab/shared/package.json'
+import { GAMES_API } from '../data/sharing'
+import { createStore, fieldsOf } from '../store'
+import { FEWEST_MOVES } from './ending'
+import { outcomeOf, replay, resultOf, type Game } from './game'
+
+export type SiteRating = NonNullable<SharedGame['site']>
+export const SITES: Array<[SiteRating['name'], string]> = [['lichess', 'Lichess'], ['chesscom', 'Chess.com']]
+export const PACES: Array<SiteRating['pace']> = ['Bullet', 'Blitz', 'Rapid', 'Classical', 'Daily']
+/** What someone typed about their rating. `rating` is null until they fill it in. */
+export interface MyRating { name: SiteRating['name']; pace: SiteRating['pace']; rating: number | null }
+
+export const NO_RATING: MyRating = { name: 'lichess', pace: 'Rapid', rating: null }
+const LOWEST = 100, HIGHEST = 3500
+export function checkRating(saved: unknown): MyRating {
+  const { name, pace, rating } = fieldsOf(saved)
+  if (!SITES.some(([s]) => s === name) || !PACES.some((p) => p === pace)) return NO_RATING
+  return { name, pace, rating: typeof rating === 'number' && rating >= LOWEST && rating <= HIGHEST ? Math.round(rating) : null } as MyRating
+}
+export const myRating = createStore<MyRating>('rating', NO_RATING, checkRating)
+
+/** What is sent about a game, or null when it isn't sent: unfinished, very short or very long games, and games with a move taken back. */
+export function sharedGame(game: Game, bot: Pick<HouseBot, 'id' | 'rating'>, mine: MyRating): SharedGame | null {
+  const { color, moves, tookBack } = game
+  if (tookBack || moves.length < FEWEST_MOVES || moves.length > MOST_MOVES) return null
+  const outcome = outcomeOf(game, replay(moves))
+  return outcome && {
+    v: GAME_FORMAT, source: 'site', app: version, bot: bot.id, botRating: bot.rating, color, moves, result: resultOf(game, outcome), ending: outcome.ending, clock: null, rating: null,
+    // To the nearest 100, because an exact rating could point to someone.
+    site: mine.rating === null ? null : { name: mine.name, pace: mine.pace, rating: Math.round(mine.rating / 100) * 100 }
+  }
+}
+
+/** Sends a game that just ended. It is tried once, and the game goes on as before when that fails. */
+export function shareGame(game: Game, bot: HouseBot) {
+  const shared = GAMES_API && sharedGame(game, bot, myRating.get())
+  if (!shared) return
+  // Goes on when the page is closed.
+  fetch(GAMES_API!, { method: 'POST', body: JSON.stringify([shared]), headers: { 'Content-Type': 'application/json' }, credentials: 'omit', cache: 'no-store', keepalive: true }).catch(() => undefined)
+}

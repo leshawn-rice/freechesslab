@@ -7,7 +7,7 @@
 
 This is the website for [ChessLab](https://github.com/leshawn-rice/chesslab), a free app for learning chess. You can download the app here or play 13 of its bots in the browser.
 
-There is no server code. The bots run in a web worker, and games are saved in the browser's local storage.
+The bots run in a web worker, and games are saved in the browser's local storage. The folder `api` has a small server that will take finished games, to find out how strong the bots are. It isn't live yet, so the site doesn't send anything. [Its README](api/README.md) explains it.
 
 ## Run it
 
@@ -26,9 +26,11 @@ The version of the app is the commit under `chesslab` in `package.json`. To upda
 | --- | --- |
 | `npm run build` | Builds the site into `dist` and writes an HTML file for every page |
 | `npm run preview` | Serves `dist` with the same URLs and security headers as the real host |
+| `npm run build:sharing` | Builds the version that sends finished games into `dist-sharing`, for an API on your computer |
+| `npm run build:api` | Builds the API into `api/dist` |
 | `npm run typecheck` | Checks the types |
-| `npm test` | Tests the game rules and the bots |
-| `npm run test:e2e` | Tests the built site in Chrome at desktop and phone size. Run `npm run build` first |
+| `npm test` | Tests the game rules, the bots and the API |
+| `npm run test:e2e` | Tests both versions of the built site in Chrome at desktop and phone size. Run `npm run build` and `npm run build:sharing` first |
 | `npm run release` | Updates the download page after a new release of the app, and `chesslab` in `package.json` if the release has newer code |
 | `npm run release:check` | Fails if the site is behind the app's latest release |
 
@@ -55,6 +57,16 @@ The upload runs in Microsoft's image `appsvc/staticappsclient`, which the workfl
 
 After the first upload, check that `/.auth/me` and `/.auth/login/github` answer with 404 and that an unknown page shows the site's own 404 page.
 
+## Turn on sending games
+
+Do this only when the API is live. Add a file `.env.production` with this line:
+
+```
+VITE_GAMES_API=https://api.freechesslab.com/v1/games
+```
+
+The build then sends finished games there, shows the notice next to the boards, changes the FAQ and the privacy page, and allows that address in the security headers.
+
 ## Where things are
 
 | Folder | Contents |
@@ -64,6 +76,7 @@ After the first upload, check that `/.auth/me` and `/.auth/login/github` answer 
 | `src/styles` | All the Sass files |
 | `src/game` | The game against a bot, including the worker and the sounds |
 | `src/data` | The FAQ and the current release |
+| `api` | The server that takes finished games |
 | `public` | Static files and the config for Azure Static Web Apps |
 
 ## License

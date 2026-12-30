@@ -6,6 +6,7 @@ import type { GameState } from '../game/useGame'
 import type { BoardProps } from './Board'
 import styles from '../styles/components/GameBoard.module.scss'
 import { Portrait } from './Portrait'
+import { ShareNotice } from './ShareNotice'
 import { StaticBoard } from './StaticBoard'
 
 interface Props { bot: HouseBot; state: GameState; /** How many moves are shown, when that is not all of them. */ ply?: number; flipped?: boolean }
@@ -35,6 +36,7 @@ export function GameBoard({ bot, state: { game, chess, myTurn, thinking, error, 
         ? <Board fen={fen} view={view} movable={latest && myTurn ? game.color : null} lastMove={game.moves[ply - 1]} onMove={play} />
         : <StaticBoard fen={fen} flipped={view === 'b'} />}
       {players[1]}
+      <ShareNotice />
     </div>
   )
 }

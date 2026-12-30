@@ -4,12 +4,12 @@ import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-const { globalHeaders } = JSON.parse(readFileSync(resolve(import.meta.dirname, 'public/staticwebapp.config.json'), 'utf8'))
-
 /** Makes the preview behave as the real host does: /play finds /play/index.html, and every answer has the security headers. */
 const likeTheHost: Plugin = {
   name: 'like-the-host',
   configurePreviewServer(server) {
+    const { root, build } = server.config
+    const { globalHeaders } = JSON.parse(readFileSync(resolve(root, build.outDir, 'staticwebapp.config.json'), 'utf8'))
     server.middlewares.use((req, res, next) => {
       for (const [name, value] of Object.entries<string>(globalHeaders)) res.setHeader(name, value)
       if (req.url && /^\/[^.?]*[^/.?]$/.test(req.url)) req.url += '/index.html'
@@ -28,5 +28,5 @@ export default defineConfig(({ isPreview }) => ({
   // The shared package is a link to a folder, so Vite would otherwise look for its React and chess.js there.
   resolve: { dedupe: ['react', 'chess.js'] },
   ssr: { noExternal: ['@chesslab/shared', 'react-chessboard'] },
-  test: { include: ['tests/*.test.{ts,tsx}'], environment: 'node' }
+  test: { include: ['tests/*.test.{ts,tsx}', 'tests/api/*.test.ts'], environment: 'node' }
 }))

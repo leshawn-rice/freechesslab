@@ -18,6 +18,11 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    services:
+      # Microsoft's local copy of Azure Storage, for the tests of the API.
+      azurite:
+        image: mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec # 3.38.0
+        ports: ['10000:10000']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,7 +36,11 @@ jobs:
       - run: npm run shared
       - run: npm run typecheck
       - run: npm test
+        env:
+          AZURITE: 1
       - run: npm run build
+      - run: npm run build:sharing
+      - run: npm run build:api
       # Uses the Chrome that GitHub's computers come with.
       - run: npm run test:e2e
       - name: Keep the build for the deploy job
@@ -60,6 +69,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run shared
       - run: npm run build
+      - run: npm run build:api
 
   # Uploads what the first job and tested. It has no code from the repository or from npm, because it can sign in to Azure.
   # The repository variable WEBSITE_DEPLOY keeps it off until Azure and the environment "website" are set up. Without that,

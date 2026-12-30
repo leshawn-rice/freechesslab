@@ -1,0 +1,11 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "GAMES_BLOB_ENDPOINT": "an address with a key, see the README",
+    "GAMES_WAITING_CONTAINER": "waiting",
+    "SITE_ORIGINS": "http://localhost:4181"
+  },
+  "Host": { "CORS": "http://localhost:4181" }
+}

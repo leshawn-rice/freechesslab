@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createStore } from '../store'
 import { askBot } from './bot-player'
 import { afterTakeBack, checkGames, NEW_GAME, outcomeOf, replay, type Game, type Side } from './game'
+import { shareGame } from './share'
 import { playSound } from './sound'
 
 /** The current game against each bot, so that you can leave one and come back to it. */
@@ -17,8 +18,12 @@ export function useGame(bot: HouseBot) {
   const myTurn = !outcome && chess.turn() === game.color
   const thinking = !outcome && !myTurn
 
-  const change = (next: (now: Game) => Game) => games.set((all) => ({ ...all, [bot.id]: next(all[bot.id] ?? NEW_GAME) }))
-  const play = (uci: string) => change((now) => ({ ...now, moves: [...now.moves, uci] }))
+  const change = (next: (now: Game) => Game): Game => {
+    games.set((all) => ({ ...all, [bot.id]: next(all[bot.id] ?? NEW_GAME) }))
+    return games.get()[bot.id]
+  }
+  // Only what happens here can end a game, so a finished one that was loaded isn't sent again.
+  const play = (uci: string) => shareGame(change((now) => ({ ...now, moves: [...now.moves, uci] })), bot)
 
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -48,8 +53,8 @@ export function useGame(bot: HouseBot) {
   return {
     game, chess, outcome, myTurn, thinking, error, play,
     start: (color: Side) => change(() => ({ color, moves: [] })),
-    resign: () => { change((now) => ({ ...now, resigned: true })); void playSound('loss') },
-    takeBack: back === null ? null : () => change((now) => ({ ...now, moves: now.moves.slice(0, back) })),
+    resign: () => { shareGame(change((now) => ({ ...now, resigned: true })), bot); void playSound('loss') },
+    takeBack: back === null ? null : () => change((now) => ({ ...now, moves: now.moves.slice(0, back), tookBack: true })),
     retry: () => setAttempt((n) => n + 1)
   }
 }

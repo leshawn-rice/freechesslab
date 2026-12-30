@@ -3,8 +3,8 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'no
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const root = join(import.meta.dirname, '..'), dist = join(root, 'dist'), server = join(root, 'dist-server')
-const { NOT_FOUND, PAGES, render, SITE } = await import(pathToFileURL(join(server, 'server.js')).href)
+const root = join(import.meta.dirname, '..'), name = process.argv[2] ?? 'dist', dist = join(root, name), server = join(root, `${name}-server`)
+const { GAMES_API, NOT_FOUND, PAGES, render, SITE } = await import(pathToFileURL(join(server, 'server.js')).href)
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const url = (path) => SITE + (path === '/' ? '/' : path)
@@ -35,5 +35,10 @@ write('404.html', { ...NOT_FOUND, path: '/404' }, ['<meta name="robots" content=
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map((p) => `  <url><loc>${url(p.path)}</loc></url>`).join('\n')}\n</urlset>\n`)
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
 copyFileSync(join(root, 'node_modules/@chesslab/shared/fonts/OFL-Figtree.txt'), join(dist, 'OFL-Figtree.txt'))
+// The site may only talk to itself, and to the API when it sends games there.
+if (GAMES_API) {
+  const file = join(dist, 'staticwebapp.config.json'), config = readFileSync(file, 'utf8')
+  writeFileSync(file, config.replace("default-src 'self';", `default-src 'self'; connect-src 'self' ${new URL(GAMES_API).origin};`))
+}
 rmSync(server, { recursive: true })
 console.log(`Wrote ${PAGES.length + 1} pages.`)
