@@ -23,9 +23,9 @@ const Games = () => (
       <li>your Lichess or Chess.com rating, if you typed one in, with the site and the time control. It’s rounded to the nearest 100</li>
       <li>which version of ChessLab the bots come from</li>
     </ul>
-    <p>There’s no name, ID or date in it. Like any server, ours gets your IP address when a game arrives. It uses the address to limit how much one person can send. For that it keeps a scrambled copy in memory for up to a day. The address isn’t saved with the game or written to a log.</p>
-    <p>The games are stored on Microsoft Azure in the western United States (the region West US 2). Every game is deleted within 12 months. The games stay private. We only publish totals for each bot, like how many games it won.</p>
-    <p>Nothing in a game says that it’s yours, so we can’t look it up and delete it earlier. If you post the same game somewhere else, someone who has both could recognize it, because the moves are the same.</p>
+    <p>There’s no name, ID or date in it. Our server uses your IP address to limit how much one person can send, and keeps a scrambled copy in memory for up to a day. The address isn’t saved with the game or written to a log.</p>
+    <p>The games are stored on Microsoft Azure in the United States, and each one is deleted within 12 months. They stay private. We only publish totals for each bot, like how many games it won.</p>
+    <p>Nothing in a game says that it’s yours, so we can’t look it up and delete it earlier. If you post the same game somewhere else, someone who has both could recognize it by the moves.</p>
   </>
 )
 
@@ -45,43 +45,39 @@ export const Privacy = () => (
         {GAMES_API && <li>whether your finished games are sent, if you changed it</li>}
         <li>light or dark mode, if you switched it</li>
       </ul>
-      <p>They stay there until you delete them. To do that, clear the data for freechesslab.com in your browser’s settings. {!GAMES_API && 'The bots run in your browser, so your moves aren’t sent anywhere. We don’t receive any of your games.'}</p>
+      <p>To delete them, clear the data for freechesslab.com in your browser’s settings. {!GAMES_API && 'The bots run in your browser, so your moves aren’t sent anywhere.'}</p>
 
       {GAMES_API && <Games />}
 
       <h2>What our host handles</h2>
-      <p>The site is hosted on Microsoft Azure. To send you a page, Azure needs your IP address. It also gets the address of the page and what your browser says about itself, like its name and version. We haven’t turned on visitor logs, so we don’t see any of this. We can see totals, like the number of requests.</p>
-      <p>Microsoft may keep technical records of its own to run and protect its service. We don’t control how long. <Out to="https://www.microsoft.com/privacy/privacystatement">Microsoft’s privacy statement</Out> has more about how it handles data.</p>
-      <p>Microsoft delivers the site from servers in different countries, so your request may be handled outside your own.</p>
+      <p>The site is hosted on Microsoft Azure. Microsoft gets your IP address and basic details about your browser when you load a page, and may keep its own technical records. That can happen outside your country. We don’t keep visitor logs, only totals like the number of requests. <Out to="https://www.microsoft.com/privacy/privacystatement">Microsoft’s privacy statement</Out> has the details.</p>
 
       <h2>Tracking</h2>
-      <p>We don’t track you, on this site or across others, and no other company can do it through this site. All fonts, scripts and images come from freechesslab.com. Because nobody is tracked, the site works the same with or without a “Do Not Track” signal.</p>
-      <p>We don’t sell personal information or share it for advertising.</p>
+      <p>We don’t track you, and no other company can do it through this site. That’s why it works the same with or without a “Do Not Track” signal. We don’t sell personal information or share it for advertising.</p>
 
       <h2>Downloads and links to GitHub</h2>
-      <p>The downloads, the source code and the bug reports are on GitHub. When you follow one of those links, GitHub gets your IP address, and <Out to="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</Out> applies. GitHub shows us how often each file was downloaded, but not by whom.</p>
+      <p>The downloads, the source code and the bug reports are on GitHub, and <Out to="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</Out> applies there. We can see how often a file was downloaded, but not by whom.</p>
 
       <h2>The ChessLab app</h2>
-      <p>The app has no accounts and collects no usage statistics. It saves your games, progress and settings in a file on your computer, and we have no access to it. Version 0.10 goes online only for these things:</p>
+      <p>The app has no accounts and collects no usage statistics. Your games, progress and settings are in a file on your computer. Version 0.10 goes online only for these things:</p>
       <ul>
         <li><b>Importing games:</b> the username you type goes to Chess.com or Lichess.</li>
         <li><b>Video lessons:</b> the player comes from YouTube, which can see that you watch.</li>
-        <li><b>Online language models:</b> if you set one up, what you type to the coach and facts about your moves go to the service you chose, together with your API key for it. If the model plays as a bot, it gets the moves of that game.</li>
+        <li><b>Online language models:</b> if you set one up, the service you chose gets what you type to the coach, facts about your moves and your API key for it. A model that plays as a bot gets the moves of that game.</li>
         <li><b>Downloads:</b> the coach’s model comes from Hugging Face, and the endgame tables come from Lichess.</li>
         <li><b>Updates:</b> the app asks GitHub for the list of versions when you press “Check for updates”.</li>
       </ul>
-      <p>Each of these services sees your IP address and has its own privacy policy. Under <b>Privacy</b> in the app’s settings you can read exactly what’s sent, and turn off the internet for ChessLab. If you add a chess engine of your own, that’s a separate program, and the switch doesn’t stop it from going online.</p>
+      <p>Each of these services sees your IP address and has its own privacy policy. Under <b>Privacy</b> in the app’s settings you can read exactly what’s sent, and turn the internet off for ChessLab. The switch doesn’t cover chess engines you add yourself.</p>
 
       <h2>Children</h2>
-      <p>Anyone can use the site, including children. We don’t ask for a name, an age or contact details{GAMES_API ? ', and a game we receive doesn’t say who played it' : ''}. If you think a child has given us personal information, for example in a GitHub issue, tell us and we’ll delete it where we can.</p>
+      <p>We don’t ask anyone for a name, an age or contact details. If you think a child has given us personal information, for example in a GitHub issue, tell us and we’ll delete it where we can.</p>
 
       <h2>Why we’re allowed to use this data</h2>
-      <p>Some laws, like the GDPR in Europe, ask for a legal reason to use personal data. Ours is called “legitimate interests”. We need your IP address for a moment to show you the site and protect it from attacks. {GAMES_API && 'We use finished games, and the address they come from, to rate the bots and to stop people from flooding the server. '}If you write to us, we use what you wrote to answer you.</p>
+      <p>Some laws, like the GDPR in Europe, ask for a legal reason to use personal data. Ours is called “legitimate interests”. We need your IP address to show you the site and protect it from attacks. {GAMES_API && 'We use finished games, and the address they come from, to rate the bots and to stop people from flooding the server. '}If you write to us, we use what you wrote to answer you.</p>
 
       <h2>Your rights</h2>
-      <p>Depending on where you live, you may have the right to ask what we know about you, to get a copy, and to have it corrected or deleted. You may also have the right to object to how we use it, or to ask us to limit that. {GAMES_API && 'For your games, the checkbox under the board does this right away. '}You can ask wherever you live, and we won’t treat you differently for it.</p>
-      <p>We usually can’t tell which data is yours, because we have no accounts{GAMES_API ? ' and the games have no names' : ' and keep no list of visitors'}. What’s in your browser or in the app is already under your control.</p>
-      <p>You can also complain to the authority where you live. In the European Union, that’s your country’s <Out to="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">data protection authority</Out>. In California, it’s the <Out to="https://oag.ca.gov/contact/consumer-complaint-against-business-or-company">Attorney General</Out>.</p>
+      <p>Depending on where you live, you may have the right to see what we know about you, get a copy, and have it corrected or deleted. You may also have the right to object to how we use it, or to have us limit that. {GAMES_API && 'For your games, the checkbox under the board does this right away. '}You can ask us wherever you live, and we won’t treat you differently for it. We usually can’t tell which data is yours, because we have no accounts{GAMES_API ? ' and the games have no names' : ' and keep no list of visitors'}.</p>
+      <p>You can also complain to the authority where you live, like your country’s <Out to="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">data protection authority</Out> in the European Union or the <Out to="https://oag.ca.gov/contact/consumer-complaint-against-business-or-company">Attorney General</Out> in California.</p>
 
       <h2 id="contact">Contact</h2>
       <p>For questions and requests about privacy, <Out to={CONTACT.href}>{CONTACT.label}</Out>. {CONTACT.note}</p>
