@@ -1,0 +1,25 @@
+{
+  "version": "0.10.0",
+  "date": "2026-12-30",
+  "notes": "https://github.com/leshawn-rice/chesslab/releases/tag/v0.10.0",
+  "files": {
+    "windows": {
+      "name": "ChessLab-Setup-0.10.0.exe",
+      "url": "https://github.com/leshawn-rice/chesslab/releases/download/v0.10.0/ChessLab-Setup-0.10.0.exe",
+      "bytes": 468603083,
+      "sha256": "e1315bcb685ab1cc1db5788764375d42afb95ef6acbeb451cf251c6f1f1b73b8"
+    },
+    "deb": {
+      "name": "ChessLab-0.10.0-linux-x64.deb",
+      "url": "https://github.com/leshawn-rice/chesslab/releases/download/v0.10.0/ChessLab-0.10.0-linux-x64.deb",
+      "bytes": 463813636,
+      "sha256": "1cf4970aae4e2d69b1cf4e45e3e0e37aede3cc844a3018c5b4c45526425cc9fe"
+    },
+    "appimage": {
+      "name": "ChessLab-0.10.0-linux-x64.AppImage",
+      "url": "https://github.com/leshawn-rice/chesslab/releases/download/v0.10.0/ChessLab-0.10.0-linux-x64.AppImage",
+      "bytes": 488559764,
+      "sha256": "f311b20cebb691ab1592e7e724f797d8ffca72afe3a9e6101f8b2b15baa88e83"
+    }
+  }
+}

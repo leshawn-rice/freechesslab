@@ -1,0 +1,23 @@
+@use 'mixins' as *;
+
+.hero { background: var(--field); color: var(--text); --surface-2: #2d4e42; --border-mid: #4a6b5e; --text-2: #cddbd3; --text-3: #a9bdb3; }
+
+.inner {
+  @include container;
+  display: grid;
+  gap: 32px clamp(32px, 6vw, 88px);
+  align-items: center;
+  padding-block: clamp(36px, 5vw, 56px) clamp(28px, 4vw, 44px);
+  @include from(900px) { grid-template-columns: minmax(0, 1fr) minmax(0, min(540px, calc(100vh - 300px), 46vw)); }
+}
+
+.words { > p { margin-top: 20px; max-width: 560px; color: var(--text-2); font-size: 19px; } }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.words .version { margin-top: 18px; color: var(--text-3); font-size: 16px; }
+.board { min-width: 0; > p { min-height: 28px; color: var(--text-2); font-size: 16px; } a { color: var(--accent-text); } }
+
+// The stairs stand on the edge of the next band.
+.ladder section { padding-bottom: 0; }
+
+.shots { display: grid; gap: clamp(48px, 7vw, 88px); }
+.more { margin-top: 28px; }

@@ -1,0 +1,4 @@
+.settings {
+  summary { padding: 6px 0; color: var(--text-2); font-size: 15px; font-weight: 600; cursor: pointer; &:hover { color: var(--text); } }
+  > div { margin-top: 12px; }
+}

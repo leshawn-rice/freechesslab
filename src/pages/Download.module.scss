@@ -1,0 +1,4 @@
+@use 'mixins' as *;
+
+.cards, .notes { @include container; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+.notes { gap: 32px 40px; padding-block: 56px 88px; h2 { font-size: 22px; } p { margin-top: 10px; color: var(--text-2); } }

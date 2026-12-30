@@ -1,0 +1,18 @@
+@use 'mixins' as *;
+
+.footer { background: var(--bg-elev); border-top: 1px solid var(--border); font-size: 16px; }
+
+.inner {
+  @include container;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 32px 64px;
+  padding-block: 40px 48px;
+
+  nav { display: flex; gap: clamp(40px, 8vw, 88px); }
+  ul { padding: 0; list-style: none; }
+  li a { display: block; padding: 6px 0; color: var(--text-2); text-decoration: none; &:hover { color: var(--text); text-decoration: underline; } }
+}
+
+.about { max-width: 340px; color: var(--text-2); p { margin-top: 12px; } }

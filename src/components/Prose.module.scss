@@ -1,0 +1,2 @@
+@use 'mixins' as *;
+.prose { @include container; padding-bottom: 88px; > :is(p, ul, h2) { max-width: 720px; } > h2 { margin-top: 40px; font-size: 24px; } > :is(p, ul) { margin-top: 12px; color: var(--text-2); } }

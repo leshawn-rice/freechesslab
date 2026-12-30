@@ -1,0 +1,17 @@
+@use 'mixins' as *;
+
+.levels { @include container; display: grid; gap: 44px; padding-bottom: 80px; h2 { margin-bottom: 18px; font-size: 24px; } }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+
+.card {
+  @include card(20px);
+  display: flex;
+  gap: 18px;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
+  &:hover { border-color: var(--border-strong); background: var(--surface-2); }
+
+  h3 { display: flex; align-items: baseline; gap: 10px; span { color: var(--text-2); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; } }
+  p { margin-top: 6px; color: var(--text-2); font-size: 16px; line-height: 1.5; }
+}

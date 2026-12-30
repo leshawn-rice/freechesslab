@@ -1,0 +1,10 @@
+.player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  b { margin-left: 4px; }
+  span { color: var(--text-2); font-size: 16px; font-variant-numeric: tabular-nums; }
+  i { margin-left: 10px; color: var(--text-3); font-style: normal; }
+}
+.you { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 24%; background: var(--surface-2); color: var(--accent-text) !important; }

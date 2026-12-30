@@ -1,0 +1,6 @@
+@use 'mixins' as *;
+
+.card { @include card; display: flex; flex-direction: column; align-items: stretch; h2 { font-size: 26px; } details { margin-top: auto; padding-top: 18px; color: var(--text-3); font-size: 14px; } summary { cursor: pointer; } code { display: block; margin-top: 8px; } }
+.needs { margin: 6px 0 20px; color: var(--text-2); font-size: 16px; }
+.size { margin-top: 8px; color: var(--text-3); font-size: 15px; text-align: center; }
+.steps { margin-top: 20px; font-size: 16px; color: var(--text-2); > * + * { margin-top: 10px; } }

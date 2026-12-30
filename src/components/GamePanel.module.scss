@@ -1,0 +1,32 @@
+@use 'mixins' as *;
+
+.panel { @include card(0); display: flex; flex-direction: column; overflow: hidden; }
+
+.head {
+  padding: 16px 20px 20px;
+  border-bottom: 1px solid var(--border);
+  a { color: var(--text-2); font-size: 15px; }
+  h1 { margin-top: 8px; font-size: 26px; }
+  p { margin-top: 8px; color: var(--text-2); font-size: 16px; line-height: 1.5; }
+}
+// On a phone the moves and buttons matter more once a game is on.
+.started { @include below(900px) { padding-block: 12px; h1, p { display: none; } } }
+
+.setup { flex: 1; padding: 20px; p { margin-top: 14px; color: var(--text-2); font-size: 16px; } }
+
+.result {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+  h2 { font-size: 24px; }
+  p { color: var(--text-2); }
+  > * + * { margin-top: 10px; }
+}
+.won { background: var(--green-soft); h2 { color: var(--green); } }
+.lost { background: var(--red-soft); h2 { color: var(--red); } }
+.draw { background: var(--blue-soft); h2 { color: var(--blue); } }
+
+.error { padding: 16px 20px; background: var(--red-soft); font-size: 16px; p { margin-bottom: 10px; } }
+
+.foot { display: grid; gap: 10px; padding: 16px 20px; border-top: 1px solid var(--border); }
+.row { display: flex; gap: 8px; > * { flex: 1; padding-inline: 8px; } }

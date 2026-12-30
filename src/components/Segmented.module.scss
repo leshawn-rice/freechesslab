@@ -1,0 +1,26 @@
+@use 'mixins' as *;
+
+.field { display: grid; gap: 6px; font-size: 15px; font-weight: 600; color: var(--text-2); }
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--border);
+
+  button {
+    @include reset-button;
+    flex: 1 1 auto;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+
+    &:hover { color: var(--text); }
+    &[aria-pressed='true'] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
+  }
+}

@@ -1,0 +1,2 @@
+@use 'mixins' as *;
+.head { @include container; padding-block: clamp(36px, 5vw, 64px) clamp(24px, 3vw, 36px); > * { max-width: 760px; } p { margin-top: 16px; color: var(--text-2); font-size: 19px; } }

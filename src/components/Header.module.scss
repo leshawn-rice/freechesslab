@@ -1,0 +1,41 @@
+@use 'mixins' as *;
+
+.header { background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+
+.inner { @include container; display: flex; align-items: center; gap: 8px; min-height: $header; }
+
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius);
+    color: var(--text-2);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover { background: var(--surface-2); color: var(--text); }
+    &[aria-current='page'] { color: var(--accent-text); }
+
+    @include below(480px) { padding: 0 9px; font-size: 15px; }
+  }
+}
+
+.theme {
+  @include reset-button;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+  &:hover { background: var(--surface-2); color: var(--text); }
+
+  :global([data-theme='dark']) & svg:last-child, :global([data-theme='light']) & svg:first-child { display: none; }
+}

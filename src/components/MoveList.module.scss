@@ -1,0 +1,26 @@
+@use 'mixins' as *;
+
+.moves {
+  position: relative;
+  flex: 1;
+  min-height: 76px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 16px;
+  // Keeps the buttons below within reach on a phone.
+  @include below(900px) { max-height: 154px; }
+
+  li { display: grid; grid-template-columns: 44px 1fr 1fr; align-items: center; padding-left: 20px; &:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 45%, transparent); } }
+  span { color: var(--text-3); font-size: 14px; font-variant-numeric: tabular-nums; }
+  button {
+    @include reset-button;
+    min-height: 36px;
+    padding: 0 10px;
+    font-weight: 600;
+    text-align: left;
+    &:hover { background: var(--surface-2); }
+    &:focus-visible { outline-offset: -3px; }
+    &[aria-current='true'] { background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
+  }
+}

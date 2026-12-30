@@ -1,0 +1,7 @@
+@use 'mixins' as *;
+
+.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-size: 20px; font-weight: 780; letter-spacing: -0.02em; text-decoration: none; }
+.mark { width: 36px; height: 36px; padding: 3px; border-radius: 10px; background: var(--primary); }
+
+// Moved out of sight, so that a screen reader still says it.
+.short .name { @include below(400px) { position: absolute; clip-path: inset(50%); } }

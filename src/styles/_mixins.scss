@@ -1,0 +1,29 @@
+// Shared by every component. Colors come from the app's tokens.css as variables, so light and dark need no rules here.
+$gutter: clamp(16px, 4vw, 40px);
+$header: 64px;
+
+@mixin from($width) { @media (min-width: $width) { @content; } }
+@mixin below($width) { @media (max-width: #{$width - 0.02px}) { @content; } }
+
+@mixin container($max: 1200px) {
+  width: 100%;
+  max-width: calc(#{$max} + 2 * #{$gutter});
+  margin-inline: auto;
+  padding-inline: $gutter;
+}
+
+@mixin card($pad: 24px) {
+  padding: $pad;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+@mixin reset-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
