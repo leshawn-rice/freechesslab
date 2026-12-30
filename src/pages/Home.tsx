@@ -23,8 +23,8 @@ function Hero() {
     <section className={styles.hero} data-theme="dark">
       <div className={styles.inner}>
         <div className={styles.words}>
-          <h1>Free software for learning chess</h1>
-          <p>ChessLab is a desktop app with chess lessons, puzzles and bots to play against. It starts with how the pieces move and goes up to a rating of about 2000. There’s no account to make, and your games are saved on your own computer.</p>
+          <h1>Learn chess for free</h1>
+          <p>ChessLab is a desktop app with chess lessons, puzzles and bots to play against. It starts with how the pieces move and goes up to a rating of about 2000.</p>
           <div className={styles.actions}>
             <Button variant="primary" size="lg" to="/download">Download ChessLab</Button>
             <Button size="lg" to="/play">See all the bots</Button>
