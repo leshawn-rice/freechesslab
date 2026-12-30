@@ -66,3 +66,22 @@ test('the board on the start page plays', async ({ page }) => {
   await page.getByRole('link', { name: /Continue this game/ }).click()
   await expect(moves(page)).toHaveCount(2)
 })
+
+test('damaged saved data does not stop the site', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('chesslab.games', '{"milo":{"color":"w","moves":["e2e5"]},"pip":7}')
+    localStorage.setItem('chesslab.settings', '{"pieces":"none","board":5}')
+    localStorage.setItem('chesslab.theme', '"pink"')
+  })
+  for (const path of ['/', '/play/pip']) {
+    await page.goto(path)
+    await expect(page.locator('[data-square="e2"]')).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', /^(light|dark)$/)
+  }
+})
+
+test('every page comes with the security headers', async ({ request }) => {
+  const headers = (await request.get('/play')).headers()
+  expect(headers['content-security-policy']).toContain("default-src 'self'")
+  expect(headers['strict-transport-security']).toBe('max-age=31536000')
+})

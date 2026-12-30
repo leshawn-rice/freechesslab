@@ -3,6 +3,7 @@
   "responseOverrides": { "404": { "rewrite": "/404.html" } },
   "globalHeaders": {
     "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "Strict-Transport-Security": "max-age=31536000",
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -10,6 +11,9 @@
     "Cross-Origin-Opener-Policy": "same-origin"
   },
   "routes": [
+    { "route": "/.auth/login/aad", "statusCode": 404 },
+    { "route": "/.auth/login/github", "statusCode": 404 },
+    { "route": "/.auth/*", "statusCode": 404 },
     { "route": "/assets/*", "headers": { "Cache-Control": "public, max-age=31536000, immutable" } }
   ],
   "mimeTypes": { ".webp": "image/webp", ".woff2": "font/woff2" }

@@ -2,11 +2,11 @@ import type { HouseBot } from '@chesslab/shared/bots'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createStore } from '../store'
 import { askBot } from './bot-player'
-import { afterTakeBack, NEW_GAME, outcomeOf, replay, type Game, type Side } from './game'
+import { afterTakeBack, checkGames, NEW_GAME, outcomeOf, replay, type Game, type Side } from './game'
 import { playSound } from './sound'
 
 /** The current game against each bot, so that you can leave one and come back to it. */
-const games = createStore<Record<string, Game>>('games', {})
+const games = createStore<Record<string, Game>>('games', {}, checkGames)
 /** Instant answers are hard to follow, so a bot waits at least this long. */
 const PAUSE = 450
 

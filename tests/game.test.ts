@@ -2,7 +2,8 @@ import { HOUSE_BOTS, PORTRAITS } from '@chesslab/shared/bots'
 import { PIECE_ART } from '@chesslab/shared/pieces'
 import { houseMove } from '@chesslab/shared/play'
 import { describe, expect, it } from 'vitest'
-import { afterTakeBack, outcomeOf, replay, toPgn, type Game } from '../src/game/game'
+import { afterTakeBack, checkGames, outcomeOf, replay, toPgn, type Game } from '../src/game/game'
+import { checkSettings } from '../src/settings'
 
 const game = (color: Game['color'], line: string, resigned?: boolean): Game => ({ color, moves: line ? line.split(' ') : [], resigned })
 const outcome = (g: Game) => outcomeOf(g, replay(g.moves))
@@ -41,6 +42,24 @@ describe('taking back', () => {
     ['your move as Black', game('b', 'e2e4 e7e5'), 1],
     ['your move and the answer as Black', game('b', 'e2e4 e7e5 g1f3'), 1]
   ])('takes back %s', (_, g, left) => expect(afterTakeBack(g)).toBe(left))
+})
+
+describe('saved data', () => {
+  const good = { color: 'w', moves: ['e2e4', 'e7e5'] }
+  it('is kept when it is fine', () => {
+    const games = { milo: good, pip: { color: 'b', moves: [], resigned: true } }
+    expect(checkGames(games)).toEqual(games)
+    expect(checkSettings({ pieces: 'wood', board: 'blue', sound: 'off' })).toEqual({ pieces: 'wood', board: 'blue', sound: 'off' })
+  })
+  it.each([
+    ['no game', null], ['a color that does not exist', { ...good, color: 'red' }], ['no moves', { color: 'w' }], ['moves that are not a list', { ...good, moves: 'e2e4' }],
+    ['a move that is not text', { ...good, moves: [4] }], ['an illegal move', { ...good, moves: ['e2e5'] }], ['a move written another way', { ...good, moves: ['e4'] }]
+  ])('leaves out a game with %s and keeps the others', (_, bad) => expect(checkGames({ milo: good, pip: bad })).toEqual({ milo: good }))
+  it.each([[null], [[]], ['text'], [7]])('starts fresh from %j', (saved) => {
+    expect(checkGames(saved)).toEqual({})
+    expect(checkSettings(saved)).toEqual({})
+  })
+  it('leaves out settings that do not exist', () => expect(checkSettings({ pieces: 'toString', board: 'pink', sound: 'off', other: 1 })).toEqual({ sound: 'off' }))
 })
 
 it('writes the game as PGN', () => {

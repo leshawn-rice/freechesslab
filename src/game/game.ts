@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js'
+import { fieldsOf } from '../store'
 
 export type Side = 'w' | 'b'
 export interface Game { color: Side; moves: string[]; resigned?: boolean }
@@ -12,6 +13,17 @@ export function replay(moves: string[]): Chess {
   const chess = new Chess()
   for (const m of moves) chess.move(m)
   return chess
+}
+
+/** The saved games that can be played on. A damaged one is left out, so that bot starts a new game. */
+export function checkGames(saved: unknown): Record<string, Game> {
+  const good = Object.entries(fieldsOf(saved)).flatMap(([bot, game]): Array<[string, Game]> => {
+    const { color, moves, resigned } = fieldsOf(game)
+    if ((color !== 'w' && color !== 'b') || !Array.isArray(moves) || !moves.every((m) => typeof m === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m))) return []
+    try { replay(moves) } catch { return [] }
+    return [[bot, { color, moves, ...(resigned === true && { resigned }) }]]
+  })
+  return Object.fromEntries(good)
 }
 
 /** How a game ended, or null while it goes on. */
