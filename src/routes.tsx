@@ -18,6 +18,6 @@ export const PAGES: Page[] = [
   ...HOUSE_BOTS.map((bot) => ({ path: `/play/${bot.id}`, title: `Play ${bot.name}, rated ${bot.rating} | ChessLab`, description: bot.blurb, element: <GamePage key={bot.id} bot={bot} /> })),
   { path: '/download', title: 'Download ChessLab for Windows and Linux', description: 'Download ChessLab for Windows 10 and 11, Ubuntu or other Linux distributions.', element: <Download /> },
   { path: '/faq', title: 'FAQ | ChessLab', description: 'Answers about the price, supported systems, bot ratings, updates and where your games are saved.', element: <FaqPage /> },
-  { path: '/privacy', title: 'Privacy | ChessLab', description: 'What this site and the ChessLab app save, and what they send over the internet.', element: <Privacy /> }
+  { path: '/privacy', title: 'Privacy Policy | ChessLab', description: 'What freechesslab.com and the ChessLab app save, what they send over the internet, and how to ask about it.', element: <Privacy /> }
 ]
 export const NOT_FOUND: Page = { path: '*', title: 'Page not found | ChessLab', description: '', element: <NotFound /> }

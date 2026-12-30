@@ -93,6 +93,8 @@ test('without the API nothing is sent, and the site says so', async ({ page }) =
   await page.goto('/privacy')
   await expect(page.locator('main')).toContainText('your moves aren’t sent anywhere')
   await expect(page.locator('main')).not.toContainText('Games you finish')
+  await expect(page.locator('main')).toContainText('In effect since December 29, 2026.')
+  await expect(page.locator('main').getByRole('link', { name: 'open an issue on GitHub' })).toBeVisible()
 })
 
 test('all settings can be reached before, during and after a game', async ({ page, isMobile }) => {

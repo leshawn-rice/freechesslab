@@ -60,13 +60,18 @@ After the first upload, check that an unknown page shows the site's own 404 page
 
 ## Turn on sending games
 
-Do this only when the API is live. Add a file `.env.production` with this line:
+Do this only when the API is live. Add a file `.env.production` with these lines. The date is the day it goes online:
 
 ```
 VITE_GAMES_API=https://api.freechesslab.com/v1/games
+VITE_GAMES_SINCE=2027-01-31
 ```
 
 The build then sends finished games there, shows the notice next to the boards, changes the FAQ and the privacy page, and allows that address in the security headers.
+
+## The privacy policy
+
+The text is in `src/pages/Privacy.tsx`, for both cases. Change `WRITTEN` there to the day a new version goes online. The contact is `CONTACT` in `src/site.ts`. Read the policy again before you turn on sending, add anything to the site that stores or sends data, turn on logs in Azure, or release an app that goes online for something new.
 
 ## Where things are
 

@@ -67,5 +67,6 @@ test('the notice is next to every board and leads to what is sent', async ({ pag
   await page.getByRole('link', { name: 'What’s sent' }).click()
   await expect(page.getByRole('heading', { name: 'Games you finish' })).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-  await expect(page.locator('main')).not.toContainText('aren’t sent anywhere')
+  await expect(page.locator('main')).not.toContainText(/aren’t sent anywhere|don’t receive any/)
+  await expect(page.locator('main')).toContainText('In effect since January 31, 2027.')
 })
