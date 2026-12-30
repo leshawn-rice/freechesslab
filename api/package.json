@@ -2,7 +2,6 @@
   "name": "@freechesslab/api",
   "version": "0.1.0",
   "description": "Takes finished games from the website and the app",
-  "author": "Leshawn Rice",
   "repository": "github:leshawn-rice/freechesslab",
   "license": "AGPL-3.0-or-later",
   "private": true,

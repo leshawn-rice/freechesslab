@@ -20,6 +20,8 @@ for (const path of ['/', '/play', '/play/pip', '/download', '/faq', '/privacy'])
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
     if (path === '/' || path.includes('pip')) await expect(page.locator('[data-square="e2"]')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    // The developer doesn't want to be named on the site. Links to GitHub have the account in their address, but no text shows it.
+    await expect(page.locator('body')).not.toContainText(/leshawn/i)
     for (const name of ['Play', 'Download', 'FAQ']) await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name })).toBeVisible()
   })
 

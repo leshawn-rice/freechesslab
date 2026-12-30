@@ -34,7 +34,7 @@ export const Privacy = () => (
     <PageHead title="Privacy Policy">This site has no accounts, ads, cookies or analytics.</PageHead>
     <Prose>
       <p>In effect since {new Date(`${EFFECTIVE}T12:00:00Z`).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}.</p>
-      <p>This policy covers freechesslab.com and the ChessLab app. Both are run by the owner of the GitHub account <Out to="https://github.com/leshawn-rice">leshawn-rice</Out>, who is “we” on this page.</p>
+      <p>This policy covers freechesslab.com and the ChessLab app. Both are run by the developer of ChessLab, who is “we” on this page. Under <a href="#contact">Contact</a> you can see how to reach us.</p>
 
       <h2>What’s saved in your browser</h2>
       <p>The site saves these things in your browser’s local storage:</p>

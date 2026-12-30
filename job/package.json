@@ -2,7 +2,6 @@
   "name": "@freechesslab/job",
   "version": "0.1.0",
   "description": "Puts the finished games into one file a month",
-  "author": "Leshawn Rice",
   "repository": "github:leshawn-rice/freechesslab",
   "license": "AGPL-3.0-or-later",
   "private": true,
