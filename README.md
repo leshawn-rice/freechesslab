@@ -6,15 +6,15 @@ The site is made of static files. The bots run in the visitor's browser, and gam
 
 ## Run it
 
-You need Node.js 22.12 or newer, and the app's repository in a folder called `application` next to this one.
+You need Node.js 22.12 or newer.
 
 ```
-npm install
 npm run shared
+npm install
 npm run dev
 ```
 
-`npm run shared` builds the package `@chesslab/shared` from a release of the app: the bots, opening book, pieces, sounds and colors. The site has no copies of its own. This step goes away once the app's releases include the package. `CHESSLAB_APP` can point to the app's repository if it is somewhere else.
+`npm run shared` gets the package `@chesslab/shared`: the app's bots, opening book, pieces, sounds and colors. The site has no copies of its own. It downloads the app's code at the commit named under `chesslab` in `package.json` and builds the package there, which takes a minute or two the first time. To use a newer version of the app, change that commit and run it again. `CHESSLAB_APP` can point to a copy of the app's repository on your computer, for a commit that is not on GitHub.
 
 | Command | What it does |
 | --- | --- |
@@ -34,7 +34,6 @@ npm run dev
 | `src/game` | A game against a bot: rules, the bot's worker, sounds |
 | `src/data` | The questions and answers, and the current release |
 | `public` | Files served as they are, and the settings for Azure Static Web Apps |
-| `scripts/shared` | What goes into `@chesslab/shared` until the app builds it |
 
 ## License
 

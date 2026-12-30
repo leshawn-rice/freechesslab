@@ -11,8 +11,11 @@
   "engines": {
     "node": ">=22.12"
   },
+  "chesslab": {
+    "commit": "6872f8faf4f62d8218e9574b91aad27253d87615"
+  },
   "scripts": {
-    "shared": "node scripts/build-shared.mjs",
+    "shared": "node scripts/get-shared.mjs",
     "release": "node scripts/update-release.mjs",
     "dev": "vite",
     "build": "vite build && vite build --ssr src/server.tsx --outDir dist-server && node scripts/prerender.mjs",

@@ -1,4 +1,4 @@
-import { BOARD_COLORS, useBoardKeys, useNoPieceStops } from '@chesslab/shared/board'
+import { boardColors, useBoardKeys, useNoPieceStops } from '@chesslab/shared/board'
 import { PIECE_ART } from '@chesslab/shared/pieces'
 import { Chess, type Square } from 'chess.js'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
@@ -26,7 +26,7 @@ const CHECK = 'radial-gradient(circle, rgba(214, 60, 40, 0.95) 20%, rgba(214, 60
 /** A board to play on: drag a piece, click it and then its square, use the arrow keys, or type a move. */
 export default function Board({ fen, view, movable, lastMove, onMove }: BoardProps) {
   const settings = useSettings()
-  const colors = BOARD_COLORS[settings.board]
+  const colors = boardColors(settings.board)
   const pieces = useMemo<PieceRenderObject>(() => Object.fromEntries(Object.keys(PIECE_ART[settings.pieces]).map((name) => [name, () => <Piece name={name} set={settings.pieces} />])), [settings.pieces])
   const chess = useMemo(() => new Chess(fen), [fen])
   const [selected, setSelected] = useState<string | null>(null)
