@@ -30,3 +30,6 @@ updates:
       actions:
         patterns: ['*']
         update-types: [minor, patch]
+    # Its newest version is only on the branch v1. Dependabot goes by the tag v1, which is from 2020.
+    ignore:
+      - dependency-name: Azure/static-web-apps-deploy
