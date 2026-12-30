@@ -52,11 +52,11 @@ The `deploy` job in `.github/workflows/tests.yml` uploads the tested build to Az
 1. Create the environment `website` on GitHub with a required reviewer, and allow only the branch `main`.
 2. Add these variables to that environment: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP` and `STATIC_WEB_APP_NAME`. None of them is a secret.
 
-Then every push to `main` waits for an approval after the tests. A newer push replaces one that is still waiting.
+Then every push to `main` that changes the site waits for an approval after the tests. A newer push replaces one that is still waiting. The workflow compares `build.txt`, a checksum of the whole site, with the one that is online. Start the workflow by hand to deploy anyway.
 
 The upload runs in Microsoft's image `appsvc/staticappsclient`, which the workflow names by its digest. Dependabot doesn't update it. To move to a newer one, look up the digest of the tag `stable` and put it in the workflow.
 
-After the first upload, check that `/.auth/me` and `/.auth/login/github` answer with 404 and that an unknown page shows the site's own 404 page.
+After the first upload, check that an unknown page shows the site's own 404 page, and that `/.auth/login/` answers with 404 for `aad`, `github`, `google`, `facebook` and `twitter`. Azure ignores the rule for `/.auth/*` for some of these, so each has a rule of its own. `/.auth/me` can't be blocked. It says who is signed in, so on this site it always answers with `"clientPrincipal": null`.
 
 ## Turn on sending games
 

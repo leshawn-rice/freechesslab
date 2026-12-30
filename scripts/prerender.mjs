@@ -1,6 +1,7 @@
 // Writes every page as finished HTML, so that it shows at once and search engines can read it. Part of npm run build.
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const root = join(import.meta.dirname, '..'), name = process.argv[2] ?? 'dist', dist = join(root, name), server = join(root, `${name}-server`)
@@ -41,4 +42,9 @@ if (GAMES_API) {
   writeFileSync(file, config.replace("default-src 'self';", `default-src 'self'; connect-src 'self' ${new URL(GAMES_API).origin};`))
 }
 rmSync(server, { recursive: true })
+
+// A checksum of the whole site. GitHub compares it with the one that is online, and only asks for a deploy when they differ.
+const sum = createHash('sha256')
+for (const file of readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) sum.update(`${relative(dist, file)}\n`).update(readFileSync(file))
+writeFileSync(join(dist, 'build.txt'), `${sum.digest('hex')}\n`)
 console.log(`Wrote ${PAGES.length + 1} pages.`)
