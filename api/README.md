@@ -1,6 +1,6 @@
 # The API
 
-It has one address, `POST /v1/games`, which takes finished games from the website and the app. They are used to find out how strong the bots are. It runs on Azure Functions and isn't live yet.
+It has one address, `POST /v1/games`, which takes finished games from the website and the app. They are used to find out how strong the bots are. It runs on Azure Functions, at `https://api.freechesslab.com`.
 
 A request is a JSON list of up to 20 games and 100 KB, in the format of `@chesslab/shared/game-format`. The answer is only a status:
 
@@ -52,7 +52,7 @@ You need [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-
 
 `npm test` tests all of this without either tool. With Azurite running and the variable `AZURITE` set to `1`, it also tests the storage code against it.
 
-## To check on Azure before it goes live
+## To check on Azure after a change to the settings
 
 - Send the same game twice. Both have to answer with 202, and there has to be one copy.
 - Send eleven requests, each with a different made-up `X-Forwarded-For` header. The last one has to answer with 429, and a different connection still has to get through. This shows that Azure puts the real address at the end of that header.

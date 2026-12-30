@@ -7,7 +7,7 @@
 
 This is the website for [ChessLab](https://github.com/leshawn-rice/chesslab), a free app for learning chess. You can download the app here or play 13 of its bots in the browser.
 
-The bots run in a web worker, and games are saved in the browser's local storage. The folder `api` has a small server that will take finished games, to find out how strong the bots are. It isn't live yet, so the site doesn't send anything. [Its README](api/README.md) explains it.
+The bots run in a web worker, and games are saved in the browser's local storage. When a game ends, the site also sends it to a small server in the folder `api`, unless the player turned that off. The games show how strong the bots are. [Its README](api/README.md) explains it.
 
 ## Run it
 
@@ -67,22 +67,17 @@ The jobs `api` and `job` in the same workflow do this for the two Functions apps
 3. Set the repository variable `API_DEPLOY` or `JOB_DEPLOY` to `on`.
 4. Start the Tests workflow by hand on `main`, and approve.
 
-After that, a push asks for approval only when that app's build changed since the last successful deploy. If a deploy fails or is canceled and you then go back to the older code, start the workflow by hand. GitHub still counts the older build as deployed, but part of the newer one may already be on Azure. The names of the two apps on Azure are in `tests.yml`. Before you turn on the API, read [what to check on Azure](api/README.md#to-check-on-azure-before-it-goes-live).
+After that, a push asks for approval only when that app's build changed since the last successful deploy. If a deploy fails or is canceled and you then go back to the older code, start the workflow by hand. GitHub still counts the older build as deployed, but part of the newer one may already be on Azure. The names of the two apps on Azure are in `tests.yml`. Before you turn on the API, read [what to check on Azure](api/README.md#to-check-on-azure-after-a-change-to-the-settings).
 
-## Turn on sending games
+## Sending games
 
-Do this only when the API is live. Add a file `.env.production` with these lines. The date is the day it goes online:
+`.env.production` has the address that finished games go to, and the day it started. The build then shows the checkbox under the boards, uses the texts about it in the FAQ and the privacy policy, and allows the address in the security headers. To stop sending, delete the file and change `WRITTEN` in the privacy policy to that day.
 
-```
-VITE_GAMES_API=https://api.freechesslab.com/v1/games
-VITE_GAMES_SINCE=2027-01-31
-```
-
-The build then sends finished games there, shows the notice next to the boards, changes the FAQ and the privacy page, and allows that address in the security headers.
+The development server sends nothing. The browser tests use `npm run build:sharing`, which sends to your own computer.
 
 ## The privacy policy
 
-The text is in `src/pages/Privacy.tsx`, for both cases. Change `WRITTEN` there to the day a new version goes online. The contact is `CONTACT` in `src/site.ts`. Read the policy again before you turn on sending, add anything to the site that stores or sends data, turn on logs in Azure, or release an app that goes online for something new.
+The text is in `src/pages/Privacy.tsx`, for both cases. Change `WRITTEN` there to the day a new version goes online. The contact is `CONTACT` in `src/site.ts`. Read the policy again before you add anything to the site that stores or sends data, turn on logs in Azure, or release an app that goes online for something new.
 
 ## Where things are
 

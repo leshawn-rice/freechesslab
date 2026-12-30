@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const problems: string[] = []
-test.beforeEach(({ page }) => {
+test.beforeEach(async ({ page }) => {
   problems.length = 0
+  // This is the site that goes online. No test may send a game to the real server.
+  await page.route('https://api.freechesslab.com/**', async (route) => { problems.push('A test sent a game.'); await route.abort() })
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()) })
   page.on('pageerror', (e) => problems.push(e.message))
 })
@@ -88,14 +90,13 @@ test('every page comes with the security headers', async ({ request }) => {
   expect(headers['strict-transport-security']).toBe('max-age=31536000')
 })
 
-test('without the API nothing is sent, and the site says so', async ({ page }) => {
-  await page.goto('/play/pip')
-  await expect(page.locator('[data-square="e2"]')).toBeVisible()
-  await expect(page.getByText(/Send my finished games|Your rating/)).toHaveCount(0)
+test('the site says that it sends games, and may only send them to our server', async ({ page }) => {
+  const headers = (await page.goto('/play/pip'))!.headers()
+  expect(headers['content-security-policy']).toContain("connect-src 'self' https://api.freechesslab.com;")
+  await expect(page.getByLabel('Send my finished games')).toBeChecked()
   await page.goto('/privacy')
-  await expect(page.locator('main')).toContainText('your moves aren’t sent anywhere')
-  await expect(page.locator('main')).not.toContainText('Games you finish')
-  await expect(page.locator('main')).toContainText('In effect since December 29, 2026.')
+  await expect(page.locator('main')).toContainText('Games you finish')
+  await expect(page.locator('main')).toContainText('In effect since December 30, 2026.')
   await expect(page.locator('main').getByRole('link', { name: 'open an issue on GitHub' })).toBeVisible()
 })
 

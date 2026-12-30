@@ -1,6 +1,6 @@
 # The monthly job
 
-It puts the finished games of a month into one file, in random order, and deletes the single ones. After that, nothing shows on which day a game arrived or which games came together. It is an Azure Functions app of its own, because it may read and delete games and the public API may not. It isn't live yet.
+It puts the finished games of a month into one file, in random order, and deletes the single ones. After that, nothing shows on which day a game arrived or which games came together. It is an Azure Functions app of its own, because it may read and delete games and the public API may not.
 
 It runs at 3:20 UTC on the first three days of a month. The first run does the work. The other two finish it if something failed.
 
