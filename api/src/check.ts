@@ -1,15 +1,11 @@
 // Decides whether something that was sent is a game that ChessLab could have played, by playing it again.
-import { HOUSE_BOTS } from '@chesslab/shared/bots'
-import { GAME_FORMAT, MOST_MOVES, type SharedGame } from '@chesslab/shared/game-format'
+import { SHARED_BOTS } from '@chesslab/shared/bots'
+import { CLOCKS, GAME_FORMAT, MOST_MOVES, type SharedGame } from '@chesslab/shared/game-format'
 import { Chess } from 'chess.js'
 import { drawOnBoard, endingOnBoard, FEWEST_MOVES } from '../../src/game/ending'
 
 export type Source = SharedGame['source']
 
-/** The app has these too. The package from the app only lists the bots that play on the website. */
-const BOTS = new Set([...HOUSE_BOTS.map((b) => b.id), 'maia', 'stockfish', 'stockfish-full'])
-/** Minutes and seconds per move of the clocks in the app. Any other value could be used to mark a player. */
-const CLOCKS = ['1+0', '3+2', '5+0', '10+0', '15+10', '30+0']
 const SITES = ['chesscom', 'lichess'], PACES = ['Bullet', 'Blitz', 'Rapid', 'Classical', 'Daily']
 
 type Fields = Record<string, unknown>
@@ -25,7 +21,8 @@ function clockOf(x: unknown): SharedGame['clock'] | undefined {
   if (x === null) return null
   if (!isObject(x) || typeof x.minutes !== 'number' || typeof x.increment !== 'number') return undefined
   const { minutes, increment } = x
-  return CLOCKS.includes(`${minutes}+${increment}`) ? { minutes, increment } : undefined
+  // Any other clock could be used to mark a player.
+  return CLOCKS.some((c) => c.minutes === minutes && c.increment === increment) ? { minutes, increment } : undefined
 }
 function siteOf(x: unknown): SharedGame['site'] | undefined {
   if (x === null) return null
@@ -72,7 +69,7 @@ export function checkGame(x: unknown, source: Source): SharedGame | null {
   if (!isObject(x) || x.v !== GAME_FORMAT || x.source !== source) return null
   const { app, bot, botRating, color, result, ending, rating } = x
   if (typeof app !== 'string' || app.length > 20 || !/^\d+\.\d+\.\d+(-[a-z0-9.]+)?$/.test(app)) return null
-  if (typeof bot !== 'string' || !BOTS.has(bot) || !(botRating === null || isRating(botRating))) return null
+  if (typeof bot !== 'string' || !SHARED_BOTS.includes(bot) || !(botRating === null || isRating(botRating))) return null
   if ((color !== 'w' && color !== 'b') || (result !== '1-0' && result !== '0-1' && result !== '1/2-1/2')) return null
   if (!(rating === null || isRounded(rating))) return null
   const clock = clockOf(x.clock), site = siteOf(x.site)

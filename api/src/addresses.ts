@@ -1,9 +1,10 @@
 // Limits how much one address can send. This is the only place that sees an address. It stays in memory, scrambled, for a day at most.
 import { createHmac, randomBytes } from 'node:crypto'
 import { isIP } from 'node:net'
+import { MOST_GAMES_A_DAY } from '@chesslab/shared/game-format'
 
 /** What one address can send in a day. The app sends at most 20 games at a time, so it never has more than fit into an empty day. */
-export const REQUESTS_A_DAY = 10, GAMES_FROM_ONE = 60
+export const REQUESTS_A_DAY = 10, GAMES_FROM_ONE = MOST_GAMES_A_DAY
 
 /**
  * The address of the sender. The caller can fill in this header too, and Azure adds the real address at the end, so only the

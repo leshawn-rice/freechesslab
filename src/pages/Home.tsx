@@ -63,7 +63,7 @@ export const Home = () => (
       <Faq questions={FAQ.filter((q) => q.first)} />
       <div className={styles.more}><Button to="/faq">See all questions</Button></div>
     </Section>
-    <Section title="Get the app" tone="field" intro="The download is about 470 MB because Stockfish, Maia, the puzzles and the coach’s voices are included.">
+    <Section title="Get the app" tone="field" intro={`The download is about ${Math.round(release.files.windows.bytes / 1e7) * 10} MB because Stockfish, Maia, the puzzles and the coach’s voices are included.`}>
       <Button variant="primary" size="lg" to="/download">Download ChessLab</Button>
     </Section>
   </>
