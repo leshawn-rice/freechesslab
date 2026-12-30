@@ -12,7 +12,7 @@
     "node": ">=22.12"
   },
   "chesslab": {
-    "commit": "6872f8faf4f62d8218e9574b91aad27253d87615"
+    "commit": "a53308cb06b516535639b257cac29686f2562c8c"
   },
   "scripts": {
     "shared": "node scripts/get-shared.mjs",
