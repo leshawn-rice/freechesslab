@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    outputs:
+      changed: ${{ steps.online.outputs.changed }}
     services:
       # Microsoft's local copy of Azure Storage, for the tests of the API and the monthly job.
       azurite:
@@ -44,8 +46,23 @@ jobs:
       - run: npm run build:job
       # Uses the Chrome that GitHub's computers come with.
       - run: npm run test:e2e
+      # Runs the API as Azure does, against the same local storage.
+      - run: node tests/host/start.mjs
+      - run: npx vitest run tests/host
+        env:
+          API_URL: http://localhost:7071/v1/games
+      - name: Show what the API logged
+        if: failure()
+        run: docker logs chesslab-api
+      # Every deploy asks for an approval, so there is none when the site stays the same. Starting this workflow by hand always deploys.
+      - name: Compare the build with the site that is online
+        id: online
+        run: |
+          online=$(curl --silent --fail --max-time 20 https://freechesslab.com/build.txt || true)
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ "$online" = "$(cat dist/build.txt)" ]; then changed=false; else changed=true; fi
+          echo "changed=$changed" | tee -a "$GITHUB_OUTPUT"
       - name: Keep the build for the deploy job
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WEBSITE_DEPLOY == 'on'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WEBSITE_DEPLOY == 'on' && steps.online.outputs.changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
@@ -78,7 +95,7 @@ jobs:
   # GitHub would create the environment by itself, with no protection. The environment asks for approval and accepts only main.
   deploy:
     needs: [tests, oldest-node]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WEBSITE_DEPLOY == 'on'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WEBSITE_DEPLOY == 'on' && needs.tests.outputs.changed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:

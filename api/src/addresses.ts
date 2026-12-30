@@ -2,8 +2,8 @@
 import { createHmac, randomBytes } from 'node:crypto'
 import { isIP } from 'node:net'
 
-/** Requests a day from one address. */
-export const REQUESTS_A_DAY = 10
+/** What one address can send in a day. The app sends at most 20 games at a time, so it never has more than fit into an empty day. */
+export const REQUESTS_A_DAY = 10, GAMES_FROM_ONE = 60
 
 /**
  * The address of the sender. The caller can fill in this header too, and Azure adds the real address at the end, so only the
@@ -19,25 +19,34 @@ export function senderOf(forwarded: string | null): string {
     default: return 'unknown'
   }
 }
-/** The first half of an IPv6 address. One connection usually has all addresses that begin with it. */
+/** The first 56 bits of an IPv6 address. One home often gets all addresses that begin with them. */
 function network(address: string): string {
   const ipv4 = /^::ffff:([\d.]+)$/i.exec(address)
   if (ipv4) return ipv4[1]
   // URL writes every IPv6 address in the same way, with at most one "::".
   const [start, end] = new URL(`http://[${address.split('%')[0]}]`).hostname.slice(1, -1).split('::').map((half) => half.split(':').filter(Boolean))
   const groups = end ? [...start, ...Array<string>(8 - start.length - end.length).fill('0'), ...end] : start
-  return groups.slice(0, 4).join(':')
+  return [...groups.slice(0, 3), (parseInt(groups[3], 16) & 0xff00).toString(16)].join(':')
 }
 
 export class AddressLimit {
   private day = ''
   private key = randomBytes(32)
-  private counts = new Map<string, number>()
-
-  constructor(private readonly most = REQUESTS_A_DAY) {}
+  private counts = new Map<string, { requests: number; games: number }>()
 
   /** Counts a request, and says whether it may go on. */
-  allows(forwarded: string | null, now: Date): boolean {
+  request(forwarded: string | null, now: Date): boolean {
+    return ++this.of(forwarded, now).requests <= REQUESTS_A_DAY
+  }
+  /** Counts games if there is room for all of them. */
+  games(forwarded: string | null, games: number, now: Date): boolean {
+    const sender = this.of(forwarded, now)
+    if (sender.games + games > GAMES_FROM_ONE) return false
+    sender.games += games
+    return true
+  }
+
+  private of(forwarded: string | null, now: Date) {
     const day = now.toISOString().slice(0, 10)
     if (day !== this.day) {
       this.day = day
@@ -45,8 +54,8 @@ export class AddressLimit {
       this.counts.clear()
     }
     const who = createHmac('sha256', this.key).update(senderOf(forwarded)).digest('base64')
-    const count = (this.counts.get(who) ?? 0) + 1
-    this.counts.set(who, count)
-    return count <= this.most
+    const sender = this.counts.get(who) ?? { requests: 0, games: 0 }
+    this.counts.set(who, sender)
+    return sender
   }
 }

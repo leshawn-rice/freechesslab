@@ -1,6 +1,6 @@
 import { GAME_FORMAT, MOST_GAMES, MOST_MOVES, type SharedGame } from '@chesslab/shared/game-format'
 import { describe, expect, it } from 'vitest'
-import { AddressLimit, REQUESTS_A_DAY, senderOf } from '../../api/src/addresses'
+import { AddressLimit, GAMES_FROM_ONE, REQUESTS_A_DAY, senderOf } from '../../api/src/addresses'
 import { checkGame } from '../../api/src/check'
 import { MOST_BYTES, takeGames, type Parts } from '../../api/src/games'
 import { StorageError } from '../../api/src/azure'
@@ -65,12 +65,12 @@ describe('a game', () => {
   it('has ratings that are rounded', () => {
     const site = { name: 'lichess', pace: 'Rapid', rating: 1600 }
     expect(ok({ site, rating: null, botRating: null })).toBe(true)
-    for (const over of [{ rating: 912 }, { rating: '900' }, { rating: -100 }, { rating: 5000 }, { rating: NaN }, { site: { ...site, rating: 1612 } }, { site: { ...site, name: 'fide' } }, { site: { ...site, pace: 'Fast' } }, { site: 'lichess' }, { site: undefined }, { botRating: 1e9 }])
+    for (const over of [{ rating: 912 }, { rating: '900' }, { rating: -100 }, { rating: 5000 }, { rating: NaN }, { site: { ...site, rating: 1612 } }, { site: { ...site, name: 'fide' } }, { site: { ...site, pace: 'Fast' } }, { site: 'lichess' }, { site: undefined }, { botRating: 1e9 }, { botRating: 800.5 }, { botRating: '800' }])
       expect(ok(over), JSON.stringify(over)).toBe(false)
   })
   it('names a version and a clock that can be real', () => {
     expect(ok({ app: '0.11.0-dev' })).toBe(true)
-    for (const over of [{ app: 'my name' }, { app: `1.0.0-${'a'.repeat(40)}` }, { clock: { minutes: 0, increment: 0 } }, { clock: { minutes: 10 } }, { clock: [] }, { clock: undefined }]) expect(ok(over), JSON.stringify(over)).toBe(false)
+    for (const over of [{ app: 'my name' }, { app: `1.0.0-${'a'.repeat(40)}` }, { clock: { minutes: 0, increment: 0 } }, { clock: { minutes: 10 } }, { clock: { minutes: 10, increment: 1 } }, { clock: { minutes: 10.5, increment: 0 } }, { clock: { minutes: '10', increment: 0 } }, { clock: [] }, { clock: undefined }]) expect(ok(over), JSON.stringify(over)).toBe(false)
   })
   it('has a name that depends only on what is in it', () => {
     const sorted = Object.fromEntries(Object.entries(game()).reverse())
@@ -86,22 +86,31 @@ describe('the sender', () => {
     expect(senderOf('::ffff:192.0.2.7')).toBe('192.0.2.7')
   })
   it('is a whole network for IPv6', () => {
-    for (const a of ['[2001:db8:1:2:3:4:5:6]:443', '2001:DB8:1:2::9', '2001:0db8:0001:0002::']) expect(senderOf(a), a).toBe('2001:db8:1:2')
+    for (const a of ['[2001:db8:1:2:3:4:5:6]:443', '2001:DB8:1:2::9', '2001:0db8:0001:0002::']) expect(senderOf(a), a).toBe('2001:db8:1:0')
+    expect(senderOf('2001:db8:1:12ff::1')).toBe(senderOf('2001:db8:1:1200::1'))
+    expect(senderOf('2001:db8:1:12ff::1')).not.toBe(senderOf('2001:db8:1:1300::1'))
     expect(senderOf('2001:db8::1')).toBe('2001:db8:0:0')
     expect(senderOf('::1')).toBe('0:0:0:0')
   })
   it('is unknown when the header makes no sense', () => { for (const a of [null, '', 'x', '1.2.3.4, evil', '[::1', '999.1.1.1:80']) expect(senderOf(a), String(a)).toBe('unknown') })
   it('may send ten requests a day', () => {
     const limit = new AddressLimit(), day = new Date('2027-01-10T10:00:00Z')
-    for (let i = 0; i < REQUESTS_A_DAY; i++) expect(limit.allows(`10.0.0.${i}, 192.0.2.7:${1000 + i}`, day)).toBe(true)
-    expect(limit.allows('192.0.2.7:9', day)).toBe(false)
-    expect(limit.allows('192.0.2.8:9', day)).toBe(true)
-    expect(limit.allows('192.0.2.7:9', new Date('2027-01-11T00:00:00Z'))).toBe(true)
+    for (let i = 0; i < REQUESTS_A_DAY; i++) expect(limit.request(`10.0.0.${i}, 192.0.2.7:${1000 + i}`, day)).toBe(true)
+    expect(limit.request('192.0.2.7:9', day)).toBe(false)
+    expect(limit.request('192.0.2.8:9', day)).toBe(true)
+    expect(limit.request('192.0.2.7:9', new Date('2027-01-11T00:00:00Z'))).toBe(true)
+  })
+  it('may send sixty games a day, and the rest the next day', () => {
+    const limit = new AddressLimit(), day = new Date('2027-01-10T10:00:00Z'), next = new Date('2027-01-11T10:00:00Z')
+    for (let i = 0; i < GAMES_FROM_ONE / MOST_GAMES; i++) expect(limit.games('192.0.2.7', MOST_GAMES, day)).toBe(true)
+    expect(limit.games('192.0.2.7', 1, day)).toBe(false)
+    expect(limit.games('192.0.2.8', MOST_GAMES, day)).toBe(true)
+    expect(limit.games('192.0.2.7', MOST_GAMES, next)).toBe(true)
   })
   it('is not kept in a way that shows the address', () => {
     const limit = new AddressLimit()
-    limit.allows('192.0.2.7:9', new Date())
-    expect([...(limit as unknown as { counts: Map<string, number> }).counts.keys()].join()).not.toContain('192.0.2')
+    limit.request('192.0.2.7:9', new Date())
+    expect([...(limit as unknown as { counts: Map<string, unknown> }).counts.keys()].join()).not.toContain('192.0.2')
   })
 })
 
@@ -128,12 +137,16 @@ describe('a request', () => {
     expect((await send([game({ bot: 'x' })], { room: full })).status).toBe(202)
   })
   it('is refused for good when it can never be read', async () => {
-    for (const body of ['', '{', '{}', '"x"', 'null']) expect((await send(body)).status, body).toBe(400)
+    for (const body of ['{', '{}', '"x"', 'null']) expect((await send(body)).status, body).toBe(400)
     expect((await send([game()], { headers: { 'content-type': 'text/plain' } })).status).toBe(400)
     expect((await send(Array(MOST_GAMES + 1).fill(game()))).status).toBe(413)
     expect((await send(' '.repeat(MOST_BYTES + 1))).status).toBe(413)
     expect((await send([game()], { headers: { 'content-length': '999999' } })).status).toBe(413)
     expect((await send([game(), game({ v: 2 })]))).toMatchObject({ status: 422, kept: [] })
+  })
+  it('is kept by the app when its body did not get here', async () => {
+    expect((await send('')).status).toBe(411)
+    expect((await send('', { headers: { 'content-length': '0' } })).status).toBe(400)
   })
   it('stops reading when it is too long', async () => {
     let parts = 0
@@ -152,9 +165,14 @@ describe('a request', () => {
     for (const origin of ['https://example.com', 'null', `${SITE}.example.com`]) expect((await send([mine], { headers: { origin } }))).toMatchObject({ status: 403, kept: [] })
   })
   it('has to wait when an address or the day is full', async () => {
-    const addresses = new AddressLimit(1)
+    const addresses = new AddressLimit()
+    for (let i = 0; i < 9; i++) expect((await send([], { addresses })).status).toBe(202)
+    addresses.games('192.0.2.7', GAMES_FROM_ONE - 1, new Date())
     expect((await send([game()], { addresses })).status).toBe(202)
     expect((await send([game()], { addresses }))).toMatchObject({ status: 429, kept: [] })
+    const other = new AddressLimit()
+    other.games('192.0.2.7', GAMES_FROM_ONE, new Date())
+    expect((await send([game()], { addresses: other }))).toMatchObject({ status: 429, kept: [] })
     expect((await send([game()], { room: async () => false }))).toMatchObject({ status: 429, kept: [] })
   })
   it('has to come again when storage fails, and the log says nothing about it', async () => {

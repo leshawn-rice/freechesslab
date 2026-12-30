@@ -16,8 +16,8 @@ const daily = new DailyLimit(own.getContainerClient('limits'))
 const addresses = new AddressLimit()
 const origins = (process.env.SITE_ORIGINS ?? 'https://freechesslab.com,https://www.freechesslab.com').split(',')
 
-// Lets the API stop reading a request that is too long.
-app.setup({ enableHttpStream: true })
+// The host reads a request to its end before it hands it over. FUNCTIONS_REQUEST_BODY_SIZE_LIMIT says how much it takes.
+app.setup({ enableHttpStream: false })
 app.http('games', {
   route: 'v1/games',
   methods: ['POST'],

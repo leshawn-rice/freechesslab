@@ -13,6 +13,8 @@ It can stop at any point without losing a game. A file in `waiting` that isn't a
 
 The log has the month and how many games were added, deleted and left. It has nothing from a game.
 
+With 155,000 games, which is a month at the API's daily limit, the Functions host and the job together used 210 MB at most and took 6 minutes with half a processor. The storage in that test was a stand-in on the same PC, so Azure will need longer.
+
 ## Settings
 
 The same as for [the API](../api/README.md#settings), without `SITE_ORIGINS`, and with `GAMES_MONTHLY_CONTAINER`, which is `monthly`.

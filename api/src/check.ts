@@ -2,30 +2,34 @@
 import { HOUSE_BOTS } from '@chesslab/shared/bots'
 import { GAME_FORMAT, MOST_MOVES, type SharedGame } from '@chesslab/shared/game-format'
 import { Chess } from 'chess.js'
-import { endingOnBoard, FEWEST_MOVES } from '../../src/game/ending'
+import { drawOnBoard, endingOnBoard, FEWEST_MOVES } from '../../src/game/ending'
 
 export type Source = SharedGame['source']
 
 /** The app has these too. The package from the app only lists the bots that play on the website. */
 const BOTS = new Set([...HOUSE_BOTS.map((b) => b.id), 'maia', 'stockfish', 'stockfish-full'])
+/** Minutes and seconds per move of the clocks in the app. Any other value could be used to mark a player. */
+const CLOCKS = ['1+0', '3+2', '5+0', '10+0', '15+10', '30+0']
 const SITES = ['chesscom', 'lichess'], PACES = ['Bullet', 'Blitz', 'Rapid', 'Classical', 'Daily']
 
 type Fields = Record<string, unknown>
 const isObject = (x: unknown): x is Fields => typeof x === 'object' && x !== null && !Array.isArray(x)
-const isNumber = (x: unknown, from: number, to: number): x is number => typeof x === 'number' && x >= from && x <= to
+const isRating = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 4000
 /** The app and the website round these, because an exact rating could point to someone. */
-const isRating = (x: unknown): x is number => isNumber(x, 0, 4000) && x % 100 === 0
+const isRounded = (x: unknown): x is number => isRating(x) && x % 100 === 0
 
 /** False for a format this version can't read, such as one from a newer app. */
 export const isKnownFormat = (x: unknown): boolean => !isObject(x) || x.v === GAME_FORMAT
 
 function clockOf(x: unknown): SharedGame['clock'] | undefined {
   if (x === null) return null
-  return isObject(x) && isNumber(x.minutes, 0.1, 600) && isNumber(x.increment, 0, 600) ? { minutes: x.minutes, increment: x.increment } : undefined
+  if (!isObject(x) || typeof x.minutes !== 'number' || typeof x.increment !== 'number') return undefined
+  const { minutes, increment } = x
+  return CLOCKS.includes(`${minutes}+${increment}`) ? { minutes, increment } : undefined
 }
 function siteOf(x: unknown): SharedGame['site'] | undefined {
   if (x === null) return null
-  return isObject(x) && SITES.includes(x.name as string) && PACES.includes(x.pace as string) && isRating(x.rating) ? { name: x.name, pace: x.pace, rating: x.rating } as SharedGame['site'] : undefined
+  return isObject(x) && SITES.includes(x.name as string) && PACES.includes(x.pace as string) && isRounded(x.rating) ? { name: x.name, pace: x.pace, rating: x.rating } as SharedGame['site'] : undefined
 }
 
 /** The board after these moves, or null when one of them is illegal or comes after the end of the game. */
@@ -33,7 +37,8 @@ function played(moves: unknown): Chess | null {
   if (!Array.isArray(moves) || moves.length < FEWEST_MOVES || moves.length > MOST_MOVES) return null
   const chess = new Chess()
   for (const uci of moves) {
-    if (typeof uci !== 'string' || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci) || endingOnBoard(chess)) return null
+    // After mate or stalemate there is no legal move, so only the draws need a look.
+    if (typeof uci !== 'string' || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci) || drawOnBoard(chess)) return null
     try {
       // chess.js accepts a promotion on any move and ignores it, so compare what it played.
       if (chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).lan !== uci) return null
@@ -67,9 +72,9 @@ export function checkGame(x: unknown, source: Source): SharedGame | null {
   if (!isObject(x) || x.v !== GAME_FORMAT || x.source !== source) return null
   const { app, bot, botRating, color, result, ending, rating } = x
   if (typeof app !== 'string' || app.length > 20 || !/^\d+\.\d+\.\d+(-[a-z0-9.]+)?$/.test(app)) return null
-  if (typeof bot !== 'string' || !BOTS.has(bot) || !(botRating === null || isNumber(botRating, 0, 4000))) return null
+  if (typeof bot !== 'string' || !BOTS.has(bot) || !(botRating === null || isRating(botRating))) return null
   if ((color !== 'w' && color !== 'b') || (result !== '1-0' && result !== '0-1' && result !== '1/2-1/2')) return null
-  if (!(rating === null || isRating(rating))) return null
+  if (!(rating === null || isRounded(rating))) return null
   const clock = clockOf(x.clock), site = siteOf(x.site)
   if (clock === undefined || site === undefined) return null
   const chess = played(x.moves)

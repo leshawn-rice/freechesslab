@@ -28,5 +28,5 @@ export default defineConfig(({ isPreview }) => ({
   // The shared package is a link to a folder, so Vite would otherwise look for its React and chess.js there.
   resolve: { dedupe: ['react', 'chess.js'] },
   ssr: { noExternal: ['@chesslab/shared', 'react-chessboard'] },
-  test: { include: ['tests/*.test.{ts,tsx}', 'tests/api/*.test.ts', 'tests/job/*.test.ts'], environment: 'node' }
+  test: { include: ['tests/*.test.{ts,tsx}', 'tests/api/*.test.ts', 'tests/job/*.test.ts', 'tests/host/*.test.ts'], environment: 'node' }
 }))

@@ -8,7 +8,9 @@ A request is a JSON list of up to 20 games and 100 KB, in the format of `@chessl
 | --- | --- | --- |
 | 202 | Received. Games that break a rule are skipped | Forgets these games |
 | 400, 413, 422 | Can't be read, is too large, or has an unknown format | Drops these games |
-| 403, 429, 503 or anything else | Not now | Keeps them and tries again later |
+| 403, 411, 429, 503 or anything else | Not now | Keeps them and tries again later |
+
+A 411 means that the request didn't state its length. The Functions host doesn't pass on what is in such a request. Browsers and the app always state it.
 
 The website tries once and doesn't look at the answer.
 
@@ -16,7 +18,7 @@ The website tries once and doesn't look at the answer.
 
 - `src/check.ts` plays every game again. The moves have to be legal, the result has to fit the last position, and nothing may come after the end. Only the known fields are stored.
 - A request from a browser has to come from the website, and its games have to say `site`. One without an origin has to say `app`. Anyone can still make up a request, so this only keeps the two apart.
-- `src/addresses.ts` allows 10 requests a day from one address, or from one /64 network with IPv6. The counts are in memory, under a key that changes every day.
+- `src/addresses.ts` allows 10 requests and 60 games a day from one address, or from one /56 network with IPv6. When the app has more games than that, it gets a 429 and sends them on another day. The counts are in memory, under a key that changes every day.
 - `src/storage.ts` allows 5,000 games a day from everyone. That count is in a small file in the storage that Functions uses for itself, in the container `limits`.
 
 ## What it stores
@@ -35,6 +37,7 @@ It logs only its own errors, such as `Could not store a game: ServerBusy`. Those
 | `GAMES_WAITING_CONTAINER` | `waiting` |
 | `AZURE_CLIENT_ID` | The identity that the API signs in with. Leave it out on your own computer |
 | `AzureWebJobsStorage__accountName` | The storage account of Functions. On your own computer, use `AzureWebJobsStorage` instead |
+| `FUNCTIONS_REQUEST_BODY_SIZE_LIMIT` | `1048576`. The host refuses larger requests before the API sees them |
 | `SITE_ORIGINS` | Optional. The website's addresses, separated by commas |
 
 ## Try it on your computer
@@ -52,5 +55,6 @@ You need [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-
 ## To check on Azure before it goes live
 
 - Send the same game twice. Both have to answer with 202, and there has to be one copy.
-- Send eleven requests with a made-up `X-Forwarded-For` header. The last one has to answer with 429, and a different connection still has to get through. This shows that Azure puts the real address at the end of that header.
+- Send eleven requests, each with a different made-up `X-Forwarded-For` header. The last one has to answer with 429, and a different connection still has to get through. This shows that Azure puts the real address at the end of that header.
+- Send a game from the website and one from the app. A 411 would mean that Azure takes out the length on the way.
 - Look through all logs for the sender's address and location.

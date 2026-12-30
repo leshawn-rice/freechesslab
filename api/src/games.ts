@@ -16,7 +16,7 @@ export interface Incoming { headers: { get(name: string): string | null }; body:
 export interface Parts {
   /** The website's addresses. A browser says which page a request comes from. The app has no page. */
   origins: string[]
-  addresses: Pick<AddressLimit, 'allows'>
+  addresses: Pick<AddressLimit, 'request' | 'games'>
   /** Makes room for this many games today, or says no. */
   room: (games: number, now: Date) => Promise<boolean>
   add: (games: SharedGame[]) => Promise<void>
@@ -48,14 +48,16 @@ const listIn = (text: string): unknown[] | null => {
 /** Handles a request and returns the status to answer with. */
 export async function takeGames(request: Incoming, { origins, addresses, room, add, log, now = () => new Date() }: Parts): Promise<number> {
   try {
-    const { headers } = request, origin = headers.get('origin')
+    const { headers } = request, origin = headers.get('origin'), from = headers.get('x-forwarded-for')
     if (origin !== null && !origins.includes(origin)) return 403
-    if (!addresses.allows(headers.get('x-forwarded-for'), now())) return 429
+    if (!addresses.request(from, now())) return 429
     // Browsers ask before they send JSON from another site, and Azure says no to that. Without this line they could send it as plain text.
     if (!/^application\/json\s*(;|$)/i.test(headers.get('content-type') ?? '')) return 400
 
     const text = await textOf(request)
     if (text === null) return 413
+    // The host leaves out the body when a request doesn't state its length. The games in it may be fine, so the app should keep them.
+    if (!text && !headers.get('content-length')) return 411
     const list = listIn(text)
     if (!list) return 400
     if (list.length > MOST_GAMES) return 413
@@ -70,7 +72,7 @@ export async function takeGames(request: Incoming, { origins, addresses, room, a
       await setImmediate()
     }
     if (!games.size) return 202
-    if (!(await room(games.size, now()))) return 429
+    if (!addresses.games(from, games.size, now()) || !(await room(games.size, now()))) return 429
     // If one of them fails, the app sends all of them again, and those that are already there stay as they are.
     await add([...games.values()])
     return 202
