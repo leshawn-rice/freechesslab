@@ -75,8 +75,7 @@ export function GamePanel({ bot, state, ply, onPly, onFlip }: Props) {
               <Button disabled={!takeBack} onClick={() => takeBack?.()}><Undo2 size={18} aria-hidden /> Take back</Button>
               <Button onClick={() => setConfirming(true)}><Flag size={18} aria-hidden /> Resign</Button>
             </div>)}
-        <BoardSettings />
-        <YourRating />
+        <div className={styles.drawers}><BoardSettings /><YourRating /></div>
         <p className="sr">You play {sideName(game.color)}.</p>
       </div>
     </aside>

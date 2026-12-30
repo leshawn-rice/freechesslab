@@ -29,6 +29,7 @@ test('a finished game is sent once, with the rating that was typed', async ({ pa
   await page.getByText('Your rating (optional)').click()
   await page.getByRole('button', { name: 'Chess.com' }).click()
   await page.getByLabel('Rating', { exact: true }).fill('1234')
+  await page.keyboard.press('Escape')
   await resign(page)
   await expect.poll(() => sent.length).toBe(1)
   expect(sent[0]).toEqual([{

@@ -1,0 +1,23 @@
+@use 'mixins' as *;
+
+.drawer {
+  summary { padding: 6px 0; color: var(--text-2); font-size: 15px; font-weight: 600; cursor: pointer; &:hover { color: var(--text); } }
+}
+
+.inside {
+  display: grid;
+  gap: 12px;
+  padding-block: 6px 8px;
+
+  // It stands on the line of text, which stays where it is.
+  @include from(900px) {
+    @include card(12px);
+    position: absolute;
+    right: -13px;
+    bottom: calc(100% + 4px);
+    left: -13px;
+    z-index: 1;
+    border-color: var(--border-strong);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  }
+}

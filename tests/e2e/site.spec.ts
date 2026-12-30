@@ -94,3 +94,47 @@ test('without the API nothing is sent, and the site says so', async ({ page }) =
   await expect(page.locator('main')).toContainText('your moves aren’t sent anywhere')
   await expect(page.locator('main')).not.toContainText('Games you finish')
 })
+
+test('all settings can be reached before, during and after a game', async ({ page, isMobile }) => {
+  await page.goto('/play/pip')
+  await page.locator('[data-square="e2"]').waitFor()
+  const board = page.locator('[data-square="a8"]'), title = page.getByText('Pieces, board and sound')
+  const place = () => board.evaluate((e) => { const { x, y, width } = e.getBoundingClientRect(); return [x, y + scrollY, width].map(Math.round) })
+  /** On a computer everything is in view at once. A phone has to scroll, and Playwright does that before it clicks. */
+  const check = async () => {
+    const before = await place()
+    await title.click()
+    const buttons = page.locator('details[open] button')
+    expect(await buttons.count()).toBeGreaterThan(12)
+    if (!isMobile) for (const b of [...await buttons.all(), page.getByRole('button', { name: 'Green', exact: true })]) {
+      await expect(b).toBeInViewport({ ratio: 1 })
+      await b.click({ trial: true })
+    }
+    for (const name of ['Off', 'On']) {
+      await page.getByRole('button', { name, exact: true }).click()
+      await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true')
+    }
+    expect(await place()).toEqual(before)
+    await title.click()
+    await expect(buttons).toHaveCount(0)
+  }
+  const sizes = isMobile ? [page.viewportSize()!] : [700, 800, 900, 1080].map((height) => ({ width: 1280, height }))
+  const all = async () => { for (const size of sizes) { await page.setViewportSize(size); await check() } }
+
+  await all()
+  await move(page, 'e2', 'e4')
+  await expect(moves(page)).toHaveCount(2)
+  await all()
+  await page.getByRole('button', { name: 'Resign' }).click()
+  await page.getByRole('button', { name: 'Yes, resign' }).click()
+  await expect(page.getByRole('heading', { name: 'You lost' })).toBeVisible()
+  await all()
+
+  if (isMobile) return
+  await title.click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('details[open]')).toHaveCount(0)
+  await title.click()
+  await board.click()
+  await expect(page.locator('details[open]')).toHaveCount(0)
+})

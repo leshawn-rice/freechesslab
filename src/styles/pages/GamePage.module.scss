@@ -9,6 +9,6 @@
   @include from(900px) {
     grid-template-columns: minmax(0, max(360px, min(100vh - 248px, 100vw - 460px))) 372px;
     justify-content: center;
-    > :last-child { margin-block: 56px; max-height: max(480px, calc(100vh - 248px)); }
+    > :last-child { margin-block: 56px; }
   }
 }
