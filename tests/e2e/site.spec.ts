@@ -79,6 +79,33 @@ test('the board on the home page is a picture that leads to the bots', async ({ 
   await expect(page).toHaveURL('/play')
 })
 
+test('the right button marks squares red and draws arrows', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones have no right button.')
+  await page.goto('/play/pip')
+  const at = (name: string) => page.locator(`[data-square="${name}"]`), arrows = page.getByTestId('board').locator('svg marker')
+  await expect(at('e2')).toBeVisible()
+  const red = () => page.locator('[data-square]').evaluateAll((all) => all.filter((s) => [s, ...s.querySelectorAll('*')].some((e) => getComputedStyle(e).backgroundColor.startsWith('rgba(226, 74, 58'))).map((s) => (s as HTMLElement).dataset.square).sort())
+  for (const s of ['d5', 'e8', 'f3']) await at(s).click({ button: 'right' })
+  await expect.poll(red).toEqual(['d5', 'e8', 'f3'])
+  await at('e8').click({ button: 'right' })
+  await expect.poll(red).toEqual(['d5', 'f3'])
+  await at('a5').click()
+  await expect.poll(red).toEqual([])
+  await at('d5').click({ button: 'right' })
+  await at('g1').hover()
+  await page.mouse.down({ button: 'right' })
+  await at('f3').hover()
+  await page.mouse.up({ button: 'right' })
+  await expect(arrows).toHaveCount(1)
+  await expect.poll(red).toEqual(['d5'])
+  // A move that is typed clears both without a click.
+  await page.keyboard.type('Nf3')
+  await page.keyboard.press('Enter')
+  await expect(moves(page)).toHaveCount(2)
+  await expect.poll(red).toEqual([])
+  await expect(arrows).toHaveCount(0)
+})
+
 test('damaged saved data does not stop the site', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('chesslab.games', '{"milo":{"color":"w","moves":["e2e5"]},"pip":7}')

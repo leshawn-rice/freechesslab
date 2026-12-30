@@ -1,4 +1,4 @@
-import { boardColors, useBoardKeys, useNoPieceStops } from '@chesslab/shared/board'
+import { boardColors, useBoardKeys, useNoPieceStops, useRedSquares } from '@chesslab/shared/board'
 import { PIECE_ART } from '@chesslab/shared/pieces'
 import { Chess, type Square } from 'chess.js'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
@@ -51,6 +51,7 @@ export default function Board({ fen, view, movable, lastMove, onMove }: BoardPro
     setSelected(chess.get(square as Square)?.color === movable && square !== selected ? square : null)
   }
 
+  const { red, style: redStyle, handlers: redHandlers } = useRedSquares(fen)
   const wrap = useRef<HTMLDivElement>(null)
   useNoPieceStops(wrap)
   const orientation = view === 'w' ? 'white' : 'black'
@@ -63,6 +64,7 @@ export default function Board({ fen, view, movable, lastMove, onMove }: BoardPro
   const paint = (square: string, style: CSSProperties) => { squares[square] = { ...squares[square], ...style } }
   if (lastMove) for (const s of [lastMove.slice(0, 2), lastMove.slice(2, 4)]) paint(s, { backgroundColor: YELLOW })
   if (selected) paint(selected, { backgroundColor: YELLOW })
+  for (const s of red) paint(s, redStyle)
   if (chess.isCheck()) paint(chess.findPiece({ type: 'k', color: chess.turn() })[0], { backgroundImage: CHECK })
   for (const m of targets) paint(m.to, { backgroundImage: m.captured ? RING : DOT })
 
@@ -83,7 +85,8 @@ export default function Board({ fen, view, movable, lastMove, onMove }: BoardPro
           squareStyles: squares,
           canDragPiece: ({ piece }) => piece.pieceType[0] === movable,
           onPieceDrop: ({ sourceSquare, targetSquare }) => !!targetSquare && !!movable && attempt(sourceSquare, targetSquare),
-          onSquareClick: ({ square }) => click(square)
+          onSquareClick: ({ square }) => click(square),
+          ...redHandlers
         }} />
       </div>
       {keys.extras}
