@@ -39,7 +39,7 @@ The version of the app is the commit under `chesslab` in `package.json`. To upda
 
 | Workflow | When | What it does |
 | --- | --- | --- |
-| Tests | Every push and pull request | Types, tests, a build and the browser tests. Also a build with Node.js 22.12, the oldest version that works. On `main` it can also put the site online, see below |
+| Tests | Every push and pull request | Types, tests, a build and the browser tests. Also a build with Node.js 22.12, the oldest version that works. On `main` it can also put the site, the API and the monthly job online, see below |
 | Dependencies | When packages or workflows change, and every Monday | Looks for packages with known vulnerabilities and checks their signatures. On Mondays it also runs `npm run release:check` |
 | Code scanning | Every push to `main`, every pull request, and every Monday | Looks for security mistakes in the code and the workflows with CodeQL |
 
@@ -57,6 +57,17 @@ Then every push to `main` that changes the site waits for an approval after the 
 The upload runs in Microsoft's image `appsvc/staticappsclient`, which the workflow names by its digest. Dependabot doesn't update it. To move to a newer one, look up the digest of the tag `stable` and put it in the workflow.
 
 After the first upload, check that an unknown page shows the site's own 404 page, and that `/.auth/login/` answers with 404 for `aad`, `github`, `google`, `facebook` and `twitter`. Azure ignores the rule for `/.auth/*` for some of these, so each has a rule of its own. `/.auth/me` can't be blocked. It says who is signed in, so on this site it always answers with `"clientPrincipal": null`.
+
+### The API and the monthly job
+
+The jobs `api` and `job` in the same workflow do this for the two Functions apps, with `.github/workflows/deploy-functions.yml`. Both are off. To turn one on:
+
+1. Create the environment (`api` or `job`) with a required reviewer, and allow only the branch `main`.
+2. Add `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` to it as variables. The client ID is different for each environment. The other two are the same as for the website.
+3. Set the repository variable `API_DEPLOY` or `JOB_DEPLOY` to `on`.
+4. Start the Tests workflow by hand on `main`, and approve.
+
+After that, a push asks for approval only when that app's build changed. The names of the two apps on Azure are in `tests.yml`. Before you turn on the API, read [what to check on Azure](api/README.md#to-check-on-azure-before-it-goes-live).
 
 ## Turn on sending games
 

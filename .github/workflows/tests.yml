@@ -1,4 +1,4 @@
-# Checks the types, runs the tests, builds the site and clicks through it. On main, a second job can then put that build online.
+# Checks the types, runs the tests, builds the site and clicks through it. On main, other jobs can then put the builds online.
 name: Tests
 on:
   push:
@@ -18,8 +18,12 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      # To see which build of the API and the job was deployed last.
+      deployments: read
     outputs:
       changed: ${{ steps.online.outputs.changed }}
+      api: ${{ steps.functions.outputs.api }}
+      job: ${{ steps.functions.outputs.job }}
     services:
       # Microsoft's local copy of Azure Storage, for the tests of the API and the monthly job.
       azurite:
@@ -69,6 +73,40 @@ jobs:
           path: dist
           if-no-files-found: error
           retention-days: 7
+      # The same for the API and the monthly job. Nothing on the internet shows their builds, so each deployment has the checksum of
+      # its build in its link on GitHub. An output stays empty when the last successful deployment has the same build.
+      - name: Compare the API and the job with what was deployed last
+        id: functions
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for name in api job; do
+            sum=$(cd "$name/dist" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f 1)
+            last=
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=$name&per_page=20" --jq '.[].id'); do
+              last=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[] | select(.state == "success") | .environment_url')
+              if [ -n "$last" ]; then break; fi
+            done
+            if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ "${last##*#}" = "$sum" ]; then sum=; fi
+            echo "$name=$sum" | tee -a "$GITHUB_OUTPUT"
+          done
+      - name: Keep the API for its deploy
+        if: vars.API_DEPLOY == 'on' && steps.functions.outputs.api != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api
+          path: api/dist
+          if-no-files-found: error
+          retention-days: 7
+      - name: Keep the monthly job for its deploy
+        if: vars.JOB_DEPLOY == 'on' && steps.functions.outputs.job != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: job
+          path: job/dist
+          if-no-files-found: error
+          retention-days: 7
 
   # The README names this version. An install can fail there and still work with a newer npm.
   oldest-node:
@@ -90,7 +128,7 @@ jobs:
       - run: npm run build:api
       - run: npm run build:job
 
-  # Uploads what the first job and tested. It has no code from the repository or from npm, because it can sign in to Azure.
+  # Uploads what the first job built and tested. It has no code from the repository or from npm, because it can sign in to Azure.
   # The repository variable WEBSITE_DEPLOY keeps it off until Azure and the environment "website" are set up. Without that,
   # GitHub would create the environment by itself, with no protection. The environment asks for approval and accepts only main.
   deploy:
@@ -134,3 +172,26 @@ jobs:
           app_location: site
           output_location: ''
           skip_app_build: true
+
+  # The API and the monthly job, each off until its own repository variable is "on".
+  api:
+    needs: [tests, oldest-node]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.API_DEPLOY == 'on' && needs.tests.outputs.api != ''
+    permissions:
+      id-token: write
+    uses: ./.github/workflows/deploy-functions.yml
+    with:
+      name: api
+      app: func-chesslab-api-prod
+      checksum: ${{ needs.tests.outputs.api }}
+
+  job:
+    needs: [tests, oldest-node]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.JOB_DEPLOY == 'on' && needs.tests.outputs.job != ''
+    permissions:
+      id-token: write
+    uses: ./.github/workflows/deploy-functions.yml
+    with:
+      name: job
+      app: func-chesslab-job-prod
+      checksum: ${{ needs.tests.outputs.job }}
