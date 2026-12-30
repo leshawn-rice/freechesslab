@@ -29,8 +29,8 @@ npm run dev
 | Folder | Contents |
 | --- | --- |
 | `src/pages` | One component for each page. `src/routes.tsx` lists them with their titles |
-| `src/components` | The parts that pages share, each with its own Sass module |
-| `src/styles` | Global styles, and the mixins that the modules use |
+| `src/components` | The parts that pages share |
+| `src/styles` | All the Sass: global styles, the mixins, and one module for each component and page that needs its own |
 | `src/game` | A game against a bot: rules, the bot's worker, sounds |
 | `src/data` | The questions and answers, and the current release |
 | `public` | Files served as they are, and the settings for Azure Static Web Apps |

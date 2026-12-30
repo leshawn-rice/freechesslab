@@ -2,7 +2,7 @@ import { Moon, Sun } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { NAV } from '../site'
 import { toggleTheme } from '../theme'
-import styles from './Header.module.scss'
+import styles from '../styles/components/Header.module.scss'
 import { Logo } from './Logo'
 
 export const Header = () => (

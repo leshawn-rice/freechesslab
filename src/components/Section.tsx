@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from './Section.module.scss'
+import styles from '../styles/components/Section.module.scss'
 
 interface Props { title: string; intro?: ReactNode; tone?: 'plain' | 'raised' | 'field'; children: ReactNode }
 

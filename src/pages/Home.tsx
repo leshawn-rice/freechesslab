@@ -13,7 +13,7 @@ import { Section } from '../components/Section'
 import { FAQ } from '../data/faq'
 import release from '../data/release.json'
 import { useGame } from '../game/useGame'
-import styles from './Home.module.scss'
+import styles from '../styles/pages/Home.module.scss'
 
 const OPPONENT = HOUSE_BOTS.find((b) => b.id === 'milo')!
 

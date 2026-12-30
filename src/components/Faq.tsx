@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from './Faq.module.scss'
+import styles from '../styles/components/Faq.module.scss'
 
 export interface Question { q: string; a: ReactNode }
 

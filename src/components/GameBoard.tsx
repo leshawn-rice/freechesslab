@@ -4,7 +4,7 @@ import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { other, replay, sideName, type Side } from '../game/game'
 import type { GameState } from '../game/useGame'
 import type { BoardProps } from './Board'
-import styles from './GameBoard.module.scss'
+import styles from '../styles/components/GameBoard.module.scss'
 import { Portrait } from './Portrait'
 import { StaticBoard } from './StaticBoard'
 

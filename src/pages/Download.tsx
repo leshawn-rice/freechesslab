@@ -3,7 +3,7 @@ import { DownloadCard } from '../components/DownloadCard'
 import { PageHead } from '../components/PageHead'
 import release from '../data/release.json'
 import { LINKS } from '../site'
-import styles from './Download.module.scss'
+import styles from '../styles/pages/Download.module.scss'
 
 const { windows, deb, appimage } = release.files
 const released = new Date(`${release.date}T12:00:00Z`).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })

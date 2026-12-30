@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Button } from './Button'
-import styles from './DownloadCard.module.scss'
+import styles from '../styles/components/DownloadCard.module.scss'
 
 export interface Download { system: string; needs: string; file: { name: string; url: string; bytes: number; sha256: string }; kind: string; children: ReactNode }
 

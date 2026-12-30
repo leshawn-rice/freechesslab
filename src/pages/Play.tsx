@@ -2,7 +2,7 @@ import { HOUSE_BOTS, type HouseBot } from '@chesslab/shared/bots'
 import { Link } from 'react-router-dom'
 import { PageHead } from '../components/PageHead'
 import { Portrait } from '../components/Portrait'
-import styles from './Play.module.scss'
+import styles from '../styles/pages/Play.module.scss'
 
 const LEVELS = [
   { title: 'For your first games', from: 0, to: 700 },

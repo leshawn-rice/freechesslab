@@ -6,7 +6,7 @@ import { sideName, toPgn, type Side } from '../game/game'
 import type { GameState } from '../game/useGame'
 import { BoardSettings } from './BoardSettings'
 import { Button } from './Button'
-import styles from './GamePanel.module.scss'
+import styles from '../styles/components/GamePanel.module.scss'
 import { MoveList } from './MoveList'
 import { Segmented } from './Segmented'
 

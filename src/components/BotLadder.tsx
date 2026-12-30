@@ -1,7 +1,7 @@
 import { HOUSE_BOTS, PORTRAITS } from '@chesslab/shared/bots'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import styles from './BotLadder.module.scss'
+import styles from '../styles/components/BotLadder.module.scss'
 import { Piece } from './Piece'
 
 const TOP = HOUSE_BOTS.at(-1)!.rating

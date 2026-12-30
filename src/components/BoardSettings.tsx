@@ -1,7 +1,7 @@
 import { BOARD_COLORS, type BoardColor } from '@chesslab/shared/board'
 import { PIECE_SETS, type PieceSet } from '@chesslab/shared/pieces'
 import { changeSettings, useSettings } from '../settings'
-import styles from './BoardSettings.module.scss'
+import styles from '../styles/components/BoardSettings.module.scss'
 import { Segmented } from './Segmented'
 
 const PIECES = Object.entries(PIECE_SETS) as Array<[PieceSet, string]>

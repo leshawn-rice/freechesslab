@@ -1,6 +1,6 @@
 import { PORTRAITS } from '@chesslab/shared/bots'
 import { Piece } from './Piece'
-import styles from './Portrait.module.scss'
+import styles from '../styles/components/Portrait.module.scss'
 
 /** A bot's piece on its colored tile. */
 export function Portrait({ bot, size = 'md' }: { bot: string; size?: 'sm' | 'md' | 'lg' }) {

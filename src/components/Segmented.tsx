@@ -1,6 +1,6 @@
 import { useArrows } from '@chesslab/shared/board'
 import { useRef } from 'react'
-import styles from './Segmented.module.scss'
+import styles from '../styles/components/Segmented.module.scss'
 
 interface Props<T extends string> { label: string; value: T; options: Array<[value: T, name: string]>; onChange: (value: T) => void }
 

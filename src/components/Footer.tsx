@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { APP_SOURCE, LINKS, NAV, SITE_SOURCE } from '../site'
-import styles from './Footer.module.scss'
+import styles from '../styles/components/Footer.module.scss'
 import { Logo } from './Logo'
 
 const OUTSIDE = [

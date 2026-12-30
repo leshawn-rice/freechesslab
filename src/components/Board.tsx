@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Chessboard, type PieceRenderObject } from 'react-chessboard'
 import type { Side } from '../game/game'
 import { useSettings } from '../settings'
-import styles from './Board.module.scss'
+import styles from '../styles/components/Board.module.scss'
 import { Piece } from './Piece'
 
 export interface BoardProps {

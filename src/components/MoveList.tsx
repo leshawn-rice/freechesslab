@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import styles from './MoveList.module.scss'
+import styles from '../styles/components/MoveList.module.scss'
 
 interface Props { moves: string[]; ply: number; onPly: (ply: number) => void }
 

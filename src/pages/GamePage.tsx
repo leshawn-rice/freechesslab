@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { GameBoard } from '../components/GameBoard'
 import { GamePanel } from '../components/GamePanel'
 import { useGame } from '../game/useGame'
-import styles from './GamePage.module.scss'
+import styles from '../styles/pages/GamePage.module.scss'
 
 export function GamePage({ bot }: { bot: HouseBot }) {
   const state = useGame(bot)

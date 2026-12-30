@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import styles from './Screenshot.module.scss'
+import styles from '../styles/components/Screenshot.module.scss'
 
 /** A picture of the app beside a few words about what it shows. */
 export const Screenshot = ({ src, alt, title, children }: { src: string; alt: string; title: string; children: ReactNode }) => (

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import styles from './Logo.module.scss'
+import styles from '../styles/components/Logo.module.scss'
 import { Piece } from './Piece'
 
 /** In the page header, small phones show only the picture. */

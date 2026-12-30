@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import styles from './Button.module.scss'
+import styles from '../styles/components/Button.module.scss'
 
 interface Look { variant?: 'primary' | 'plain' | 'quiet'; size?: 'md' | 'lg'; children: ReactNode }
 type Props = Look & (({ to: string } & { href?: never }) | ({ href: string } & { to?: never }) | (ButtonHTMLAttributes<HTMLButtonElement> & { to?: never; href?: never }))
