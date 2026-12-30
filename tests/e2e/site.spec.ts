@@ -108,6 +108,29 @@ test('the site says that it sends games, and may only send them to our server', 
   await expect(page.locator('main').getByRole('link', { name: 'open an issue on GitHub' })).toBeVisible()
 })
 
+test('what search engines are told about a page is also on the page', async ({ page }) => {
+  const told = async (path: string) => {
+    await page.goto(path)
+    const text = await page.locator('script[type="application/ld+json"]').textContent({ timeout: 2000 }).catch(() => null)
+    expect(text ?? '').not.toMatch(/leshawn|aggregateRating|review/i)
+    return (text ? JSON.parse(text)['@graph'] : []) as Array<Record<string, any>>
+  }
+  for (const path of ['/', '/download']) {
+    const things = await told(path), app = things.find((t) => t['@type'] === 'SoftwareApplication')!, body = page.locator('body')
+    expect(things).toHaveLength(path === '/' ? 2 : 1)
+    expect(app).toMatchObject({ name: 'ChessLab', offers: { price: 0 }, downloadUrl: 'https://freechesslab.com/download' })
+    await expect(body).toContainText(new RegExp(`version (is )?${app.softwareVersion.replaceAll('.', '\\.')}`, 'i'))
+    for (const system of [/Windows 10/, /11/, /Linux/]) { expect(app.operatingSystem).toMatch(system); await expect(body).toContainText(system) }
+    await expect(body).toContainText('free software, licensed under the GNU AGPL')
+    expect(app.license).toContain('agpl')
+  }
+  const trail = (await told('/play/milo'))[0].itemListElement
+  expect(trail.map((t: { name: string }) => t.name)).toEqual(['Bots', 'Milo'])
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Milo')
+  await expect(page.getByRole('link', { name: 'All bots' })).toHaveAttribute('href', new URL(trail[0].item).pathname)
+  expect(await told('/faq')).toEqual([])
+})
+
 test('all settings can be reached before, during and after a game', async ({ page, isMobile }) => {
   await page.goto('/play/pip')
   await page.locator('[data-square="e2"]').waitFor()

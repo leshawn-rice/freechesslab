@@ -75,6 +75,10 @@ After that, a push asks for approval only when that app's build changed since th
 
 The development server sends nothing. The browser tests use `npm run build:sharing`, which sends to your own computer.
 
+## Search engines
+
+`src/structured-data.ts` describes the app, the site and the way to each bot's page for search engines, and the build puts that into the HTML. The version comes from `src/data/release.json`. Don't add a rating or reviews unless they're real, because Google punishes that. After a change, try the page in Google's [Rich Results Test](https://search.google.com/test/rich-results). It says that the app has no rating, which is right.
+
 ## The privacy policy
 
 The text is in `src/pages/Privacy.tsx`, for both cases. Change `WRITTEN` there to the day a new version goes online. The contact is `CONTACT` in `src/site.ts`. Read the policy again before you add anything to the site that stores or sends data, turn on logs in Azure, or release an app that goes online for something new.

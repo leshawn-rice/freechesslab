@@ -5,7 +5,7 @@ import { dirname, join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const root = join(import.meta.dirname, '..'), name = process.argv[2] ?? 'dist', dist = join(root, name), server = join(root, `${name}-server`)
-const { GAMES_API, NOT_FOUND, PAGES, render, SITE } = await import(pathToFileURL(join(server, 'server.js')).href)
+const { GAMES_API, NOT_FOUND, PAGES, render, SITE, structuredData } = await import(pathToFileURL(join(server, 'server.js')).href)
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const url = (path) => SITE + (path === '/' ? '/' : path)
@@ -20,7 +20,8 @@ function write(file, page, head) {
   writeFileSync(path, html)
 }
 
-for (const page of PAGES)
+for (const page of PAGES) {
+  const data = structuredData(page.path)
   write(page.path === '/' ? 'index.html' : `${page.path.slice(1)}/index.html`, page, [
     `<meta name="description" content="${escape(page.description)}" />`,
     `<link rel="canonical" href="${url(page.path)}" />`,
@@ -29,8 +30,10 @@ for (const page of PAGES)
     `<meta property="og:description" content="${escape(page.description)}" />`,
     `<meta property="og:url" content="${url(page.path)}" />`,
     `<meta property="og:image" content="${SITE}/social.png" />`,
-    '<meta name="twitter:card" content="summary_large_image" />'
+    '<meta name="twitter:card" content="summary_large_image" />',
+    ...(data ? [`<script type="application/ld+json">${data}</script>`] : [])
   ])
+}
 write('404.html', { ...NOT_FOUND, path: '/404' }, ['<meta name="robots" content="noindex" />'])
 
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map((p) => `  <url><loc>${url(p.path)}</loc></url>`).join('\n')}\n</urlset>\n`)
