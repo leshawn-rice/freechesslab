@@ -1,10 +1,9 @@
-// Writes the newest release of ChessLab, with its files and checksums, to src/data/release.json. Run it after a release: npm run release
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+// Run it after a release of the app: npm run release
+// It writes the release's files and checksums to src/data/release.json, and moves the commit in package.json if the release has newer code.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { commitOf, hasNewerCode, latestRelease, PACKAGE, pinned, RELEASE } from './app-release.mjs'
 
-const answer = await fetch('https://api.github.com/repos/leshawn-rice/chesslab/releases/latest')
-if (!answer.ok) throw new Error(`GitHub answered with ${answer.status}.`)
-const release = await answer.json()
+const release = await latestRelease()
 const file = (ending) => {
   const found = release.assets.find((a) => a.name.endsWith(ending))
   if (!found) throw new Error(`The release has no file that ends with ${ending}.`)
@@ -16,5 +15,11 @@ const data = {
   notes: release.html_url,
   files: { windows: file('.exe'), deb: file('.deb'), appimage: file('.AppImage') }
 }
-writeFileSync(join(import.meta.dirname, '../src/data/release.json'), JSON.stringify(data, null, 2) + '\n')
+writeFileSync(RELEASE, JSON.stringify(data, null, 2) + '\n')
 console.log(`ChessLab ${data.version} of ${data.date}`)
+
+if (await hasNewerCode(release.tag_name)) {
+  const commit = await commitOf(release.tag_name)
+  writeFileSync(PACKAGE, readFileSync(PACKAGE, 'utf8').replace(pinned(), commit))
+  console.log(`The parts from the app now come from ${commit.slice(0, 7)}. Run "npm run shared" and the tests.`)
+}

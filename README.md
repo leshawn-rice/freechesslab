@@ -25,7 +25,18 @@ The version of the app is the commit under `chesslab` in `package.json`. To upda
 | `npm run typecheck` | Checks the types |
 | `npm test` | Tests the game rules and the bots |
 | `npm run test:e2e` | Tests the built site in Chrome at desktop and phone size. Run `npm run build` first |
-| `npm run release` | Updates the version, links and checksums on the download page. Run it after the app has a new release |
+| `npm run release` | Updates the download page after a new release of the app, and `chesslab` in `package.json` if the release has newer code |
+| `npm run release:check` | Fails if the site is behind the app's latest release |
+
+## Checks on GitHub
+
+| Workflow | When | What it does |
+| --- | --- | --- |
+| Tests | Every push and pull request | Types, tests, a build and the browser tests |
+| Dependencies | When packages or workflows change, and every Monday | Looks for packages with known vulnerabilities and checks their signatures. On Mondays it also runs `npm run release:check` |
+| Code scanning | Every push to `main`, every pull request, and every Monday | Looks for security mistakes in the code and the workflows with CodeQL |
+
+Dependabot opens pull requests with updates for the npm packages and the actions every Monday. It can't update `@chesslab/shared`, because that package isn't on npm. `npm run release` does that.
 
 ## Where things are
 
