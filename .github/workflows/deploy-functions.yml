@@ -13,7 +13,7 @@ on:
         type: string
         required: true
       checksum:
-        description: The checksum of the build. The next run compares its own with it.
+        description: The checksum of the build. The downloaded files are compared with it, and the next run compares its own build.
         type: string
         required: true
 
@@ -35,6 +35,15 @@ jobs:
         with:
           name: ${{ inputs.name }}
           path: build
+      # The files have to be the ones that were tested.
+      - name: Compare the files with the checksum
+        working-directory: build
+        env:
+          CHECKSUM: ${{ inputs.checksum }}
+        run: |
+          sum=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f 1)
+          echo "$sum"
+          test "$sum" = "$CHECKSUM"
       - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}

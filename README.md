@@ -67,7 +67,7 @@ The jobs `api` and `job` in the same workflow do this for the two Functions apps
 3. Set the repository variable `API_DEPLOY` or `JOB_DEPLOY` to `on`.
 4. Start the Tests workflow by hand on `main`, and approve.
 
-After that, a push asks for approval only when that app's build changed. The names of the two apps on Azure are in `tests.yml`. Before you turn on the API, read [what to check on Azure](api/README.md#to-check-on-azure-before-it-goes-live).
+After that, a push asks for approval only when that app's build changed since the last successful deploy. If a deploy fails or is canceled and you then go back to the older code, start the workflow by hand. GitHub still counts the older build as deployed, but part of the newer one may already be on Azure. The names of the two apps on Azure are in `tests.yml`. Before you turn on the API, read [what to check on Azure](api/README.md#to-check-on-azure-before-it-goes-live).
 
 ## Turn on sending games
 

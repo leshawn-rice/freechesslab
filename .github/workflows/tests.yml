@@ -22,6 +22,7 @@ jobs:
       deployments: read
     outputs:
       changed: ${{ steps.online.outputs.changed }}
+      site: ${{ steps.online.outputs.site }}
       api: ${{ steps.functions.outputs.api }}
       job: ${{ steps.functions.outputs.job }}
     services:
@@ -65,6 +66,7 @@ jobs:
           online=$(curl --silent --fail --max-time 20 https://freechesslab.com/build.txt || true)
           if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ "$online" = "$(cat dist/build.txt)" ]; then changed=false; else changed=true; fi
           echo "changed=$changed" | tee -a "$GITHUB_OUTPUT"
+          echo "site=$(cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f 1)" | tee -a "$GITHUB_OUTPUT"
       - name: Keep the build for the deploy job
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WEBSITE_DEPLOY == 'on' && steps.online.outputs.changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -147,6 +149,15 @@ jobs:
         with:
           name: site
           path: site
+      # The files have to be the ones that were tested.
+      - name: Compare the files with the checksum
+        working-directory: site
+        env:
+          CHECKSUM: ${{ needs.tests.outputs.site }}
+        run: |
+          sum=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f 1)
+          echo "$sum"
+          test "$sum" = "$CHECKSUM"
       - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
