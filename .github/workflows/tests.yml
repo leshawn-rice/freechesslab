@@ -43,11 +43,29 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Uploads what the job above built and tested. It has no code from the repository or from npm, because it can sign in to Azure.
+  # The README names this version. An install can fail there and still work with a newer npm.
+  oldest-node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.12.0
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run shared
+      - run: npm run build
+
+  # Uploads what the first job and tested. It has no code from the repository or from npm, because it can sign in to Azure.
   # The repository variable WEBSITE_DEPLOY keeps it off until Azure and the environment "website" are set up. Without that,
   # GitHub would create the environment by itself, with no protection. The environment asks for approval and accepts only main.
   deploy:
-    needs: tests
+    needs: [tests, oldest-node]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WEBSITE_DEPLOY == 'on'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -78,10 +96,12 @@ jobs:
           test -n "$token"
           echo "::add-mask::$token"
           echo "value=$token" >> "$GITHUB_OUTPUT"
-      - uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # the branch v1
+      # The image behind Azure/static-web-apps-deploy. That action always takes the newest image, and this one stays the same.
+      - uses: docker://mcr.microsoft.com/appsvc/staticappsclient@sha256:c54976d8ae2afd77b24cb0bef15e7a24fc01ccc0b6ee2e2cfa0691e4a24518fd # stable, December 2026
         with:
+          entrypoint: sh
+          args: -c "cd /bin/staticsites && ./StaticSitesClient upload"
           azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
-          action: upload
           app_location: site
           output_location: ''
           skip_app_build: true

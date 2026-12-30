@@ -1,8 +1,9 @@
 // Gets @chesslab/shared, the parts of the desktop app that this site uses. The app builds the package itself. This runs that
 // build at the commit under "chesslab" in package.json, unpacks the result into .shared/package and links it into node_modules.
 // It is not among the dependencies in package.json, because Dependabot stops at a package that is not in the repository.
-// CHESSLAB_APP can name a local copy of the app's repository, to get a commit that is not on GitHub.
-import { execFileSync } from 'node:child_process'
+// The commit has to be in the app's main or development, because GitHub also hands out commits of forks under the app's address.
+// CHESSLAB_APP can name a local copy of the app's repository, to get a commit that is in neither.
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
@@ -29,9 +30,17 @@ rmSync(shared, { recursive: true, force: true })
 mkdirSync(app, { recursive: true })
 mkdirSync(out)
 const git = (...args) => execFileSync('git', args, { cwd: app, stdio: 'inherit' })
+/** Git answers with 1 for "no", and with 128 when it does not know the commit. */
+const contains = (branch) => spawnSync('git', ['merge-base', '--is-ancestor', commit, branch], { cwd: app }).status === 0
 git('init', '--quiet')
-git('fetch', '--quiet', '--depth', '1', process.env.CHESSLAB_APP ? resolve(process.env.CHESSLAB_APP) : 'https://github.com/leshawn-rice/chesslab.git', commit)
-git('-c', 'advice.detachedHead=false', 'checkout', '--quiet', 'FETCH_HEAD')
+if (process.env.CHESSLAB_APP) git('fetch', '--quiet', '--depth', '1', resolve(process.env.CHESSLAB_APP), commit)
+else {
+  // The whole history, but only the files of the one commit.
+  git('remote', 'add', 'origin', 'https://github.com/leshawn-rice/chesslab.git')
+  git('fetch', '--quiet', '--filter=blob:none', '--no-tags', 'origin', 'main', 'development')
+  if (!['main', 'development'].some((branch) => contains(`refs/remotes/origin/${branch}`))) throw new Error(`${commit} is not in the app's main or development.`)
+}
+git('-c', 'advice.detachedHead=false', 'checkout', '--quiet', commit)
 
 // npm is a script on Windows, which only a shell can start. Nothing in these lines comes from outside.
 for (const line of ['npm ci --ignore-scripts --no-audit --no-fund', 'npm run shared']) execFileSync(line, { cwd: app, shell: true, stdio: 'inherit' })

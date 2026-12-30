@@ -1,5 +1,10 @@
 # freechesslab.com
 
+> [!NOTE]
+> **Artificial Intelligence Disclosure:** ChessLab and this website use AI-assisted development. In addition, the Coach in the desktop app includes an optional LLM integration (both local and hosted models are supported).
+>
+> ChessLab is and always will be free, open-source software.
+
 This is the website for [ChessLab](https://github.com/leshawn-rice/chesslab), a free app for learning chess. You can download the app here or play 13 of its bots in the browser.
 
 There is no server code. The bots run in a web worker, and games are saved in the browser's local storage.
@@ -15,7 +20,7 @@ npm run dev
 
 The bots, opening book, pieces, sounds and colors come from the app, as a package called `@chesslab/shared`. `npm install` downloads the app's code, builds the package and puts it in `.shared`. That takes a minute or two the first time. `npm run shared` does only this step.
 
-The version of the app is the commit under `chesslab` in `package.json`. To update it, change the commit and run `npm run shared`. If the commit isn't on GitHub yet, set `CHESSLAB_APP` to the path of your local copy of the app's repository.
+The version of the app is the commit under `chesslab` in `package.json`. To update it, change the commit and run `npm run shared`. The commit has to be in the app's `main` or `development`. To try one that isn't, set `CHESSLAB_APP` to the path of your local copy of the app's repository.
 
 | Command | What it does |
 | --- | --- |
@@ -31,11 +36,11 @@ The version of the app is the commit under `chesslab` in `package.json`. To upda
 
 | Workflow | When | What it does |
 | --- | --- | --- |
-| Tests | Every push and pull request | Types, tests, a build and the browser tests. On `main` it can also put the site online, see below |
+| Tests | Every push and pull request | Types, tests, a build and the browser tests. Also a build with Node.js 22.12, the oldest version that works. On `main` it can also put the site online, see below |
 | Dependencies | When packages or workflows change, and every Monday | Looks for packages with known vulnerabilities and checks their signatures. On Mondays it also runs `npm run release:check` |
 | Code scanning | Every push to `main`, every pull request, and every Monday | Looks for security mistakes in the code and the workflows with CodeQL |
 
-Dependabot opens pull requests with updates for the npm packages and the actions every Monday. It can't update `@chesslab/shared`, because that package isn't on npm. `npm run release` does that.
+Dependabot opens pull requests with updates for the npm packages and the actions every Monday. It can't update `@chesslab/shared`, because that package isn't on npm. `npm run release` does that. It also skips Sass 2, because Vite 8 only works with Sass 1.
 
 ## Put it online
 
@@ -45,6 +50,8 @@ The `deploy` job in `.github/workflows/tests.yml` uploads the tested build to Az
 2. Add these variables to that environment: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP` and `STATIC_WEB_APP_NAME`. None of them is a secret.
 
 Then every push to `main` waits for an approval after the tests. A newer push replaces one that is still waiting.
+
+The upload runs in Microsoft's image `appsvc/staticappsclient`, which the workflow names by its digest. Dependabot doesn't update it. To move to a newer one, look up the digest of the tag `stable` and put it in the workflow.
 
 After the first upload, check that `/.auth/me` and `/.auth/login/github` answer with 404 and that an unknown page shows the site's own 404 page.
 
