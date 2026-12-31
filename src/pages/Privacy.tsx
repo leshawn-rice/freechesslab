@@ -5,7 +5,7 @@ import { GAMES_API, GAMES_SINCE } from '../data/sharing'
 import { CONTACT, SITE_SOURCE } from '../site'
 
 /** The day the text below last changed in a way that matters. When games are sent, their own date counts if it is later. */
-const WRITTEN = '2026-12-30'
+const WRITTEN = '2026-12-31'
 const EFFECTIVE = GAMES_API && GAMES_SINCE > WRITTEN ? GAMES_SINCE : WRITTEN
 const HISTORY = `${SITE_SOURCE}/commits/main/src/pages/Privacy.tsx`
 

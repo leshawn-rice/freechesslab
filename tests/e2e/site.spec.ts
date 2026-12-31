@@ -105,7 +105,7 @@ test('the site says that it sends games, and may only send them to our server', 
   await page.goto('/privacy')
   await expect(page.locator('main')).toContainText('Games you finish')
   await expect(page.locator('main')).toContainText('Sharing games: this is off unless you turn it on in the app.')
-  await expect(page.locator('main')).toContainText('In effect since December 30, 2026.')
+  await expect(page.locator('main')).toContainText('In effect since December 31, 2026.')
   await expect(page.locator('main').getByRole('link', { name: 'open an issue on GitHub' })).toBeVisible()
 })
 
