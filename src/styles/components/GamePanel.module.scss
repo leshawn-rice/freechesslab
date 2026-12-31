@@ -15,7 +15,7 @@
   @media (max-height: 900px) { p { display: none; } }
 }
 
-.setup { flex: 1; padding: 20px; p { margin-top: 14px; color: var(--text-2); font-size: 16px; } }
+.setup { flex: 1; padding: 20px; > p { margin-top: 14px; color: var(--text-2); font-size: 16px; } }
 
 .result {
   padding: 18px 20px;

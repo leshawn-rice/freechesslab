@@ -1,5 +1,6 @@
 import { HOUSE_BOTS, type HouseBot } from '@chesslab/shared/bots'
 import { Link } from 'react-router-dom'
+import { AppNote } from '../components/AppNote'
 import { PageHead } from '../components/PageHead'
 import { Portrait } from '../components/Portrait'
 import styles from '../styles/pages/Play.module.scss'
@@ -21,6 +22,7 @@ export const Play = () => (
   <>
     <PageHead title="Pick a bot">The number next to each name is a rough rating. If you don’t know yours, start with Tilda.</PageHead>
     <div className={styles.levels}>
+      <AppNote />
       {LEVELS.map(({ title, bots }) => (
         <section key={title}><h2>{title}</h2><div className={styles.cards}>{bots.map((b) => <BotCard key={b.id} bot={b} />)}</div></section>
       ))}

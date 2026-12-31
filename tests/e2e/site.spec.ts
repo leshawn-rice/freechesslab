@@ -75,7 +75,7 @@ test('the board on the home page is a picture that leads to the bots', async ({ 
   await page.getByRole('link', { name: /The board shows a position/ }).click()
   await expect(page).toHaveURL('/play')
   await page.goBack()
-  await page.getByRole('link', { name: 'Play in your browser', exact: true }).click()
+  await page.getByRole('link', { name: 'Try the bots in your browser', exact: true }).click()
   await expect(page).toHaveURL('/play')
 })
 
@@ -204,4 +204,15 @@ test('all settings can be reached before, during and after a game', async ({ pag
   await title.click()
   await board.click()
   await expect(page.locator('details[open]')).toHaveCount(0)
+})
+
+test('nobody has to scroll to learn that the site only has the bots', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('Only the bots.')).toBeInViewport({ ratio: 1 })
+  for (const path of ['/play', '/play/pip']) {
+    await page.goto(path)
+    await expect(page.getByText('This site only has the bots.')).toBeVisible()
+  }
+  await page.goto('/play')
+  await expect(page.getByText('This site only has the bots.')).toBeInViewport({ ratio: 1 })
 })

@@ -1,0 +1,11 @@
+.note {
+  padding: 14px 18px;
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.5;
+  b { color: var(--text); }
+  a { white-space: nowrap; }
+}

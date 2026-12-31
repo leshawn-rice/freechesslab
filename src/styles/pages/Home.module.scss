@@ -12,7 +12,16 @@
 }
 
 .words { > p { margin-top: 20px; max-width: 560px; color: var(--text-2); font-size: 19px; } }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.choices {
+  display: grid;
+  gap: 20px 24px;
+  margin-top: 32px;
+  max-width: 600px;
+  @include from(560px) { grid-template-columns: 1fr 1fr; }
+  a { width: 100%; padding-inline: 12px; }
+  p { margin-top: 10px; color: var(--text-2); font-size: 16px; line-height: 1.45; }
+  b { color: var(--text); }
+}
 .words .version { margin-top: 18px; color: var(--text-3); font-size: 16px; }
 .board { display: block; min-width: 0; }
 

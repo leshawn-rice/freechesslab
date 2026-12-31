@@ -22,13 +22,19 @@ const Hero = () => (
       <div className={styles.words}>
         <h1>Learn chess for free</h1>
         <p>ChessLab is a desktop app with chess lessons, puzzles and bots to play against. It starts with how the pieces move and goes up to a rating of about 2000.</p>
-        <div className={styles.actions}>
-          <Button variant="primary" size="lg" to="/download">Download ChessLab</Button>
-          <Button size="lg" to="/play">Play in your browser</Button>
+        <div className={styles.choices}>
+          <div>
+            <Button variant="primary" size="lg" to="/download">Download ChessLab</Button>
+            <p><b>The full app.</b> Lessons, puzzles, a coach, game reviews and all the bots.</p>
+          </div>
+          <div>
+            <Button size="lg" to="/play">Try the bots in your browser</Button>
+            <p><b>Only the bots.</b> You can play 13 of them here. Everything else is in the app.</p>
+          </div>
         </div>
         <p className={styles.version}>Version {release.version}, for Windows 10 and 11 and Linux</p>
       </div>
-      <Link className={styles.board} to="/play" aria-label="Play in your browser. The board shows a position from the Opera Game, which Paul Morphy won in 1858.">
+      <Link className={styles.board} to="/play" aria-label="Try the bots in your browser. The board shows a position from the Opera Game, which Paul Morphy won in 1858.">
         <StaticBoard fen={OPERA_GAME} />
       </Link>
     </div>
@@ -39,11 +45,11 @@ export const Home = () => (
   <>
     <Hero />
     <div className={styles.ladder}>
-      <Section title="Play the bots in your browser" intro="These 13 bots come from the app. Most of them have favorite openings and something they tend to overlook. The numbers are estimated ratings.">
+      <Section title="Play the bots in your browser" intro="These 13 bots are the only part of the app you can use on this site. Most of them have favorite openings and something they tend to overlook. The numbers are estimated ratings.">
         <BotLadder />
       </Section>
     </div>
-    <Section title="What’s in the app" tone="raised">
+    <Section title="What you get in the app" tone="raised">
       <div className={styles.shots}>
         <Screenshot src={lesson} alt="A lesson in ChessLab. The board shows a position, and beside it is the task: force the king away from the pawn it protects." title="Lessons">
           You make the moves on the board. If you try a wrong one, the lesson tells you why it doesn’t work. Some endings you have to play out against a bot. The first lessons cover how the pieces move, and later ones get into strategy and endgames.

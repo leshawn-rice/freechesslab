@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import type { Ending } from '../game/ending'
 import { sideName, toPgn, type Side } from '../game/game'
 import type { GameState } from '../game/useGame'
+import { AppNote } from './AppNote'
 import { BoardSettings } from './BoardSettings'
 import { Button } from './Button'
 import styles from '../styles/components/GamePanel.module.scss'
@@ -32,7 +33,7 @@ function Result({ bot, state: { game, outcome, start } }: Pick<Props, 'bot' | 's
         <Button onClick={() => void copy()}>{copied ? 'Copied' : 'Copy PGN'}</Button>
       </div>
       {outcome.result === 'won' && next && <p>The next one up is <Link to={`/play/${next.id}`}>{next.name} ({next.rating})</Link>.</p>}
-      <p>To see your mistakes, copy the PGN and import it into the <Link to="/download">app</Link>.</p>
+      <p>This site can’t review your games, but the <Link to="/download">full app</Link> can. Copy the PGN and import it there to see your mistakes.</p>
     </div>
   )
 }
@@ -62,6 +63,7 @@ export function GamePanel({ bot, state, ply, onPly, onFlip }: Props) {
         <div className={styles.setup}>
           <Segmented label="You play" value={game.color} options={SIDES} onChange={start} />
           <p>{game.color === 'w' ? 'You move first. Drag a piece, or click it and then the square you want. You can also type moves, like Nf3.' : `${bot.name} moves first.`}</p>
+          <AppNote />
         </div>
       )}
       <div className={styles.foot}>
