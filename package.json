@@ -15,7 +15,7 @@
     "node": ">=22.12"
   },
   "chesslab": {
-    "commit": "7bcb59bacb90b29562911973e9be7bd55d89e1d9"
+    "commit": "1382c12fa6c3c717ca064e4ceb33527e91e758d0"
   },
   "scripts": {
     "postinstall": "node scripts/get-shared.mjs",
