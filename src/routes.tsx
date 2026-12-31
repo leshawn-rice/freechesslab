@@ -12,8 +12,8 @@ export interface Page { path: string; title: string; description: string; elemen
 
 /** Every page. The router, the page titles, the build and the sitemap all read this list. */
 export const PAGES: Page[] = [
-  { path: '/', title: 'ChessLab: learn chess for free', description: 'ChessLab is a free, open-source desktop app with chess lessons, puzzles and bots to play against. You can also play 13 of the bots in your browser.', element: <Home /> },
-  { path: '/play', title: 'Play chess against bots | ChessLab', description: 'Play chess in your browser against 13 bots, rated from about 100 to 2150. You don’t need an account.', element: <Play /> },
+  { path: '/', title: 'ChessLab: learn chess for free', description: `ChessLab is a free, open-source desktop app with chess lessons, puzzles and bots to play against. You can also play ${HOUSE_BOTS.length} of the bots in your browser.`, element: <Home /> },
+  { path: '/play', title: 'Play chess against bots | ChessLab', description: `Play chess in your browser against ${HOUSE_BOTS.length} bots, rated from about ${HOUSE_BOTS[0].rating} to ${HOUSE_BOTS.at(-1)!.rating}. You don’t need an account.`, element: <Play /> },
   // The key gives each bot a page of its own, so nothing of the last game is left over.
   ...HOUSE_BOTS.map((bot) => ({ path: `/play/${bot.id}`, title: `Play ${bot.name}, rated ${bot.rating} | ChessLab`, description: bot.blurb, element: <GamePage key={bot.id} bot={bot} /> })),
   { path: '/download', title: 'Download ChessLab for Windows and Linux', description: 'Download ChessLab for Windows 10 and 11, Ubuntu or other Linux distributions.', element: <Download /> },

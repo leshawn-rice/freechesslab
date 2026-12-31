@@ -1,3 +1,4 @@
+import { HOUSE_BOTS } from '@chesslab/shared/bots'
 import { Link } from 'react-router-dom'
 import coach from '../assets/coach.webp'
 import gauntlet from '../assets/gauntlet.webp'
@@ -37,7 +38,7 @@ const Hero = () => (
           </div>
           <div>
             <Button size="lg" to="/play">Try the bots in your browser</Button>
-            <p><b>Only the bots.</b> You can play 13 of them here. Everything else is in the app.</p>
+            <p><b>Only the bots.</b> You can play {HOUSE_BOTS.length} of them here. Everything else is in the app.</p>
           </div>
         </div>
         <p className={styles.version}>Version {release.version}, for Windows 10 and 11 and Linux</p>
@@ -54,7 +55,7 @@ export const Home = () => (
   <>
     <Hero />
     <div className={styles.ladder}>
-      <Section title="Play the bots in your browser" intro="These 13 bots are the only part of the app you can use on this site. Most of them have favorite openings and something they tend to overlook. The numbers are estimated ratings.">
+      <Section title="Play the bots in your browser" intro={`These ${HOUSE_BOTS.length} bots are the only part of the app you can use on this site. Most of them have favorite openings and something they tend to overlook. The numbers are estimated ratings.`}>
         <BotLadder />
       </Section>
     </div>

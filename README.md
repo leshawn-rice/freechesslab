@@ -5,7 +5,7 @@
 >
 > ChessLab is and always will be free, open-source software.
 
-This is the website for [ChessLab](https://github.com/leshawn-rice/chesslab), a free app for learning chess. You can download the app here or play 13 of its bots in the browser.
+This is the website for [ChessLab](https://github.com/leshawn-rice/chesslab), a free app for learning chess. You can download the app here or play some of its bots in the browser.
 
 The bots run in a web worker, and games are saved in the browser's local storage. When a game ends, the site also sends it to a small server in the folder `api`, unless the player turned that off. The games show how strong the bots are. [Its README](api/README.md) explains it.
 
@@ -47,10 +47,11 @@ Dependabot opens pull requests with updates for the npm packages and the actions
 
 ## Put it online
 
-The `deploy` job in `.github/workflows/tests.yml` uploads the tested build to Azure Static Web Apps. It is off until the repository variable `WEBSITE_DEPLOY` is `on`. Before turning it on:
+The `deploy` job in `.github/workflows/tests.yml` uploads the tested build to Azure Static Web Apps. It runs because the repository variable `WEBSITE_DEPLOY` is `on`. To set this up in another repository:
 
 1. Create the environment `website` on GitHub with a required reviewer, and allow only the branch `main`.
 2. Add these variables to that environment: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP` and `STATIC_WEB_APP_NAME`. None of them is a secret.
+3. Set `WEBSITE_DEPLOY` to `on`.
 
 Then every push to `main` that changes the site waits for an approval after the tests. A newer push replaces one that is still waiting. The workflow compares `build.txt`, a checksum of the whole site, with the one that is online. Start the workflow by hand to deploy anyway.
 
@@ -60,7 +61,7 @@ After the first upload, check that an unknown page shows the site's own 404 page
 
 ### The API and the monthly job
 
-The jobs `api` and `job` in the same workflow do this for the two Functions apps, with `.github/workflows/deploy-functions.yml`. Both are off. To turn one on:
+The jobs `api` and `job` in the same workflow do this for the two Functions apps, with `.github/workflows/deploy-functions.yml`. Both are on. To set one up in another repository:
 
 1. Create the environment (`api` or `job`) with a required reviewer, and allow only the branch `main`.
 2. Add `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` to it as variables. The client ID is different for each environment. The other two are the same as for the website.
