@@ -98,6 +98,9 @@ test('the right button marks squares red and draws arrows', async ({ page, isMob
   await page.mouse.up({ button: 'right' })
   await expect(arrows).toHaveCount(1)
   await expect.poll(red).toEqual(['d5'])
+  // The next right-click after an arrow counts too.
+  await at('c6').click({ button: 'right' })
+  await expect.poll(red).toEqual(['c6', 'd5'])
   // A move that is typed clears both without a click.
   await page.keyboard.type('Nf3')
   await page.keyboard.press('Enter')

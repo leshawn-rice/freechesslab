@@ -51,7 +51,9 @@ export default function Board({ fen, view, movable, lastMove, onMove }: BoardPro
     setSelected(chess.get(square as Square)?.color === movable && square !== selected ? square : null)
   }
 
-  const { red, style: redStyle, handlers: redHandlers } = useRedSquares(fen)
+  const { red, style: redStyle, handlers: marking } = useRedSquares(fen)
+  /** Where the right button went down. On Linux and Mac the board reports a right-click at that moment, even if it becomes an arrow, so this waits until the button is up. */
+  const pressed = useRef<string | null>(null)
   const wrap = useRef<HTMLDivElement>(null)
   useNoPieceStops(wrap)
   const orientation = view === 'w' ? 'white' : 'black'
@@ -86,7 +88,8 @@ export default function Board({ fen, view, movable, lastMove, onMove }: BoardPro
           canDragPiece: ({ piece }) => piece.pieceType[0] === movable,
           onPieceDrop: ({ sourceSquare, targetSquare }) => !!targetSquare && !!movable && attempt(sourceSquare, targetSquare),
           onSquareClick: ({ square }) => click(square),
-          ...redHandlers
+          onSquareMouseDown: (at, e) => { if (e.button === 2) pressed.current = at.square; marking.onSquareMouseDown(at, e) },
+          onSquareMouseUp: (at, e) => { if (e.button === 2 && pressed.current === at.square) marking.onSquareRightClick(at) }
         }} />
       </div>
       {keys.extras}
