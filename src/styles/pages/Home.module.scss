@@ -23,10 +23,19 @@
   b { color: var(--text); }
 }
 .words .version { margin-top: 18px; color: var(--text-3); font-size: 16px; }
+.beta { margin-top: 20px; max-width: 600px; &:empty { display: none; } }
 .board { display: block; min-width: 0; }
 
 // The stairs stand on the edge of the next band.
 .ladder section { padding-bottom: 0; }
 
 .shots { display: grid; gap: clamp(48px, 7vw, 88px); }
+.also {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 32px 40px;
+  margin-top: clamp(48px, 7vw, 88px);
+  h3 { font-size: clamp(22px, 2.4vw, 28px); }
+  p { margin-top: 12px; color: var(--text-2); }
+}
 .more { margin-top: 28px; }

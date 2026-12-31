@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import release from '../../src/data/release.json' with { type: 'json' }
 
 const problems: string[] = []
 test.beforeEach(async ({ page }) => {
@@ -204,6 +205,16 @@ test('all settings can be reached before, during and after a game', async ({ pag
   await title.click()
   await board.click()
   await expect(page.locator('details[open]')).toHaveCount(0)
+})
+
+test('the site says that the app is in beta where people download it', async ({ page }) => {
+  for (const path of ['/', '/download']) {
+    await page.goto(path)
+    const note = page.getByText('ChessLab is in beta.')
+    // Version 1 is not a beta any more, and the note is gone then.
+    if (release.version.startsWith('0.')) await expect(note).toBeInViewport({ ratio: 1 })
+    else await expect(note).toHaveCount(0)
+  }
 })
 
 test('nobody has to scroll to learn that the site only has the bots', async ({ page }) => {

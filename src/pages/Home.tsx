@@ -3,6 +3,7 @@ import coach from '../assets/coach.webp'
 import lesson from '../assets/lesson.webp'
 import practice from '../assets/practice.webp'
 import review from '../assets/review.webp'
+import { BetaNote } from '../components/BetaNote'
 import { BotLadder } from '../components/BotLadder'
 import { Button } from '../components/Button'
 import { Faq } from '../components/Faq'
@@ -15,6 +16,13 @@ import styles from '../styles/pages/Home.module.scss'
 
 /** Morphy's Opera Game after White castled on move 12. */
 const OPERA_GAME = 'r3kb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R b kq - 2 12'
+
+/** Parts of the app without a picture here. */
+const MORE = [
+  { title: 'Gauntlet', text: 'Eight opponents who play like people, one after the other. Each has a kind of mistake that keeps coming back. Beat one with White and with Black to get to the next.' },
+  { title: 'Statistics', text: 'See how accurate you are in the opening, in tactics, in strategy and in the endgame, and what’s usual for your rating. It also shows when in a game you make your mistakes.' },
+  { title: 'Playbooks', text: 'Collect lines you want to remember and add notes. When you practice one, the coach plays the other side and tells you if your move isn’t in it.' }
+]
 
 const Hero = () => (
   <section className={styles.hero} data-theme="dark">
@@ -33,6 +41,7 @@ const Hero = () => (
           </div>
         </div>
         <p className={styles.version}>Version {release.version}, for Windows 10 and 11 and Linux</p>
+        <div className={styles.beta}><BetaNote /></div>
       </div>
       <Link className={styles.board} to="/play" aria-label="Try the bots in your browser. The board shows a position from the Opera Game, which Paul Morphy won in 1858.">
         <StaticBoard fen={OPERA_GAME} />
@@ -63,6 +72,9 @@ export const Home = () => (
         <Screenshot src={practice} alt="The practice page in ChessLab, with ten positions for today at the top and other exercises below." title="Practice">
           ChessLab keeps track of the mistakes you make most and picks exercises for them. You can also just do puzzles. There are about 24,500, taken from Lichess. The opening trainer is here too.
         </Screenshot>
+      </div>
+      <div className={styles.also}>
+        {MORE.map(({ title, text }) => <div key={title}><h3>{title}</h3><p>{text}</p></div>)}
       </div>
     </Section>
     <Section title="Common questions">
