@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto'
+import { REQUESTS_A_DAY } from '../../api/src/addresses'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 // The API as it runs on Azure, in Microsoft's Functions host. "node tests/host/start.mjs" starts it.
@@ -44,7 +45,7 @@ describe.runIf(API)('the running API', () => {
     await post(pieces(3000), from, { duplex: 'half' }).then((status) => expect(status).toBeGreaterThanOrEqual(400), () => undefined)
     expect(await post(JSON.stringify([game]), from)).toBe(202)
     // The code was not started again in between, or it would have forgotten the requests of this address.
-    const rest = await Promise.all(Array.from({ length: 6 }, () => post('[]', from)))
+    const rest = await Promise.all(Array.from({ length: REQUESTS_A_DAY - 1 }, () => post('[]', from)))
     expect(rest).toContain(429)
   })
   it('answers other addresses with 404', async () => {

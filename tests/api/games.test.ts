@@ -93,7 +93,8 @@ describe('the sender', () => {
     expect(senderOf('::1')).toBe('0:0:0:0')
   })
   it('is unknown when the header makes no sense', () => { for (const a of [null, '', 'x', '1.2.3.4, evil', '[::1', '999.1.1.1:80']) expect(senderOf(a), String(a)).toBe('unknown') })
-  it('may send ten requests a day', () => {
+  it('may send as many requests as games in a day, because the website sends each game by itself', () => {
+    expect(REQUESTS_A_DAY).toBe(GAMES_FROM_ONE)
     const limit = new AddressLimit(), day = new Date('2027-01-10T10:00:00Z')
     for (let i = 0; i < REQUESTS_A_DAY; i++) expect(limit.request(`10.0.0.${i}, 192.0.2.7:${1000 + i}`, day)).toBe(true)
     expect(limit.request('192.0.2.7:9', day)).toBe(false)
@@ -166,14 +167,20 @@ describe('a request', () => {
   })
   it('has to wait when an address or the day is full', async () => {
     const addresses = new AddressLimit()
-    for (let i = 0; i < 9; i++) expect((await send([], { addresses })).status).toBe(202)
-    addresses.games('192.0.2.7', GAMES_FROM_ONE - 1, new Date())
-    expect((await send([game()], { addresses })).status).toBe(202)
+    for (let i = 0; i < REQUESTS_A_DAY; i++) expect((await send([game()], { addresses })).kept).toHaveLength(1)
     expect((await send([game()], { addresses }))).toMatchObject({ status: 429, kept: [] })
     const other = new AddressLimit()
     other.games('192.0.2.7', GAMES_FROM_ONE, new Date())
     expect((await send([game()], { addresses: other }))).toMatchObject({ status: 429, kept: [] })
     expect((await send([game()], { room: async () => false }))).toMatchObject({ status: 429, kept: [] })
+  })
+  it('counts games that break a rule, but not games that have to come again', async () => {
+    const addresses = new AddressLimit(), full = Array(MOST_GAMES).fill(game({ bot: 'x' }))
+    const fails = async () => { throw new Error() }
+    for (let i = 0; i < 5; i++) expect((await send(Array(MOST_GAMES).fill(game()), { addresses, add: fails })).status).toBe(503)
+    for (let i = 0; i < 5; i++) expect((await send([game()], { addresses, room: async () => false })).status).toBe(429)
+    for (let i = 0; i < GAMES_FROM_ONE / MOST_GAMES; i++) expect((await send(full, { addresses })).status).toBe(202)
+    expect((await send([game()], { addresses })).status).toBe(429)
   })
   it('has to come again when storage fails, and the log says nothing about it', async () => {
     const secret = new Error('from 192.0.2.7 with e2e4')

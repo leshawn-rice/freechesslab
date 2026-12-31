@@ -3,8 +3,11 @@ import { createHmac, randomBytes } from 'node:crypto'
 import { isIP } from 'node:net'
 import { MOST_GAMES_A_DAY } from '@chesslab/shared/game-format'
 
-/** What one address can send in a day. The app sends at most 20 games at a time, so it never has more than fit into an empty day. */
-export const REQUESTS_A_DAY = 10, GAMES_FROM_ONE = MOST_GAMES_A_DAY
+/**
+ * What one address can send in a day. The website sends each game by itself, so there are as many requests as games. The app sends at
+ * most 20 games at a time, so it never has more than fit into an empty day.
+ */
+export const GAMES_FROM_ONE = MOST_GAMES_A_DAY, REQUESTS_A_DAY = GAMES_FROM_ONE
 
 /**
  * The address of the sender. The caller can fill in this header too, and Azure adds the real address at the end, so only the
@@ -45,6 +48,11 @@ export class AddressLimit {
     if (sender.games + games > GAMES_FROM_ONE) return false
     sender.games += games
     return true
+  }
+  /** Takes back a count, for games that could not be stored and will be sent again. */
+  giveBack(forwarded: string | null, games: number, now: Date): void {
+    const sender = this.of(forwarded, now)
+    sender.games = Math.max(0, sender.games - games)
   }
 
   private of(forwarded: string | null, now: Date) {

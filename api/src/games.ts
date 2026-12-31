@@ -16,7 +16,7 @@ export interface Incoming { headers: { get(name: string): string | null }; body:
 export interface Parts {
   /** The website's addresses. A browser says which page a request comes from. The app has no page. */
   origins: string[]
-  addresses: Pick<AddressLimit, 'request' | 'games'>
+  addresses: Pick<AddressLimit, 'request' | 'games' | 'giveBack'>
   /** Makes room for this many games today, or says no. */
   room: (games: number, now: Date) => Promise<boolean>
   add: (games: SharedGame[]) => Promise<void>
@@ -47,6 +47,7 @@ const listIn = (text: string): unknown[] | null => {
 
 /** Handles a request and returns the status to answer with. */
 export async function takeGames(request: Incoming, { origins, addresses, room, add, log, now = () => new Date() }: Parts): Promise<number> {
+  let undo = () => {}
   try {
     const { headers } = request, origin = headers.get('origin'), from = headers.get('x-forwarded-for')
     if (origin !== null && !origins.includes(origin)) return 403
@@ -62,6 +63,10 @@ export async function takeGames(request: Incoming, { origins, addresses, room, a
     if (!list) return 400
     if (list.length > MOST_GAMES) return 413
     if (!list.every(isKnownFormat)) return 422
+    // Before the games are played again, because that is most of the work. So games that break a rule count too.
+    const counted = now()
+    if (!addresses.games(from, list.length, counted)) return 429
+    undo = () => addresses.giveBack(from, list.length, counted)
 
     const source: Source = origin === null ? 'app' : 'site'
     const games = new Map<string, SharedGame>()
@@ -72,11 +77,12 @@ export async function takeGames(request: Incoming, { origins, addresses, room, a
       await setImmediate()
     }
     if (!games.size) return 202
-    if (!addresses.games(from, games.size, now()) || !(await room(games.size, now()))) return 429
+    if (!(await room(games.size, now()))) { undo(); return 429 }
     // If one of them fails, the app sends all of them again, and those that are already there stay as they are.
     await add([...games.values()])
     return 202
   } catch (e) {
+    undo()
     log(e instanceof StorageError ? e.message : `Unexpected ${e instanceof Error ? e.name : 'error'}`)
     return 503
   }

@@ -12,13 +12,13 @@ A request is a JSON list of up to 20 games and 100 KB, in the format of `@chessl
 
 A 411 means that the request didn't state its length. The Functions host doesn't pass on what is in such a request. Browsers and the app always state it.
 
-The website tries once and doesn't look at the answer.
+The website sends each game as soon as it ends. When there's no answer or a status of 500 or more, it tries again after 20 seconds and once more after two minutes, as long as the page is open. After any other status it stops.
 
 ## What it checks
 
 - `src/check.ts` plays every game again. The moves have to be legal, the result has to fit the last position, and nothing may come after the end. Only the known fields are stored.
 - A request from a browser has to come from the website, and its games have to say `site`. One without an origin has to say `app`. Anyone can still make up a request, so this only keeps the two apart.
-- `src/addresses.ts` allows 10 requests and 60 games a day from one address, or from one /56 network with IPv6. When the app has more games than that, it gets a 429 and sends them on another day. The counts are in memory, under a key that changes every day.
+- `src/addresses.ts` allows 60 requests and 60 games a day from one address, or from one /56 network with IPv6. The website sends each game by itself, so it needs as many requests as games. Games that break a rule count too, but games that couldn't be stored don't. When the app has more games than that, it gets a 429 and sends them on another day. The counts are in memory, under a key that changes every day.
 - `src/storage.ts` allows 5,000 games a day from everyone. That count is in a small file in the storage that Functions uses for itself, in the container `limits`.
 
 ## What it stores
@@ -55,6 +55,6 @@ You need [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-
 ## To check on Azure after a change to the settings
 
 - Send the same game twice. Both have to answer with 202, and there has to be one copy.
-- Send eleven requests, each with a different made-up `X-Forwarded-For` header. The last one has to answer with 429, and a different connection still has to get through. This shows that Azure puts the real address at the end of that header.
+- Send 61 requests with an empty list (`[]`), each with a different made-up `X-Forwarded-For` header. The last one has to answer with 429, and a different connection still has to get through. This shows that Azure puts the real address at the end of that header.
 - Send a game from the website and one from the app. A 411 would mean that Azure takes out the length on the way.
 - Look through all logs for the sender's address and location.
