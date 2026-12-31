@@ -63,7 +63,7 @@ export const Privacy = () => (
       <ul>
         <li><b>Importing games:</b> the username you type goes to Chess.com or Lichess.</li>
         <li><b>Video lessons:</b> the player comes from YouTube, which can see that you watch.</li>
-        <li><b>Online language models:</b> if you set one up, the service you chose gets what you type to the coach, facts about your game and your API key for it. A model that plays as a bot gets the moves of that game.</li>
+        <li><b>Online language models:</b> if you set one up, the service you chose gets what you type to the coach, facts about your game and your API key for it. It can also get your last few questions with their answers, the latest moves and the moves that are possible now. A model that plays as a bot gets the moves of that game.</li>
         <li><b>Downloads:</b> the coach’s model comes from Hugging Face, and the endgame tables come from Lichess.</li>
         <li><b>Updates:</b> the app asks GitHub for the list of versions when you press “Check for updates”.</li>
         <li><b>Sharing games:</b> this is off unless you turn it on in the app. Then the games you finish against the built-in bots go to our server. Each one waits at least 24 hours first, and you can take it out during that time. Games you played before that, or with hints, aren’t sent. Each one has what’s listed under <a href="#games">Games you finish</a>, plus the clock you picked, your ChessLab rating rounded to the nearest 100, and a rating from Lichess or Chess.com if you linked one. The same rules for storing and deleting apply. You can turn it off at any time in the app’s settings, under <b>Privacy</b>.</li>
