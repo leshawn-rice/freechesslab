@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import coach from '../assets/coach.webp'
+import gauntlet from '../assets/gauntlet.webp'
 import lesson from '../assets/lesson.webp'
 import practice from '../assets/practice.webp'
 import review from '../assets/review.webp'
@@ -19,7 +20,6 @@ const OPERA_GAME = 'r3kb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R b kq - 2 12
 
 /** Parts of the app without a picture here. */
 const MORE = [
-  { title: 'Gauntlet', text: 'Eight opponents who play like people, one after the other. Each has a kind of mistake that keeps coming back. Beat one with White and with Black to get to the next.' },
   { title: 'Statistics', text: 'See how accurate you are in the opening, in tactics, in strategy and in the endgame, and what’s usual for your rating. It also shows when in a game you make your mistakes.' },
   { title: 'Playbooks', text: 'Collect lines you want to remember and add notes. When you practice one, the coach plays the other side and tells you if your move isn’t in it.' }
 ]
@@ -63,7 +63,7 @@ export const Home = () => (
         <Screenshot src={lesson} alt="A lesson in ChessLab. The board shows a position, and beside it is the task: force the king away from the pawn it protects." title="Lessons">
           You make the moves on the board. If you try a wrong one, the lesson tells you why it doesn’t work. Some endings you have to play out against a bot. The first lessons cover how the pieces move, and later ones get into strategy and endgames.
         </Screenshot>
-        <Screenshot src={coach} alt="A game with the coach in ChessLab. The coach comments on the last move beside the board." title="Coach">
+        <Screenshot src={coach} alt="A game with the coach in ChessLab. Beside the board, the coach explains why the last move was a blunder." title="Coach">
           You play a game against the coach at a level you choose, and it comments on your moves. It uses Stockfish, a very strong chess engine, to work out what was good or bad. You can connect a language model so that it understands more of your questions, but you don’t have to.
         </Screenshot>
         <Screenshot src={review} alt="The review of a finished game in ChessLab. A rook move is marked as a blunder, and a chart shows how the chances changed." title="Game review">
@@ -71,6 +71,9 @@ export const Home = () => (
         </Screenshot>
         <Screenshot src={practice} alt="The practice page in ChessLab, with ten positions for today at the top and other exercises below." title="Practice">
           ChessLab keeps track of the mistakes you make most and picks exercises for them. You can also just do puzzles. There are about 24,500, taken from Lichess. The opening trainer is here too.
+        </Screenshot>
+        <Screenshot src={gauntlet} alt="The gauntlet in ChessLab, a list of eight opponents rated from about 550 to 1950. The next one is Walt, whose typical mistake is walking into forks." title="Gauntlet">
+          Eight opponents who play like people, one after the other. Each has a kind of mistake that keeps coming back, and you can read up on it before you play. Beat one with White and with Black to get to the next.
         </Screenshot>
       </div>
       <div className={styles.also}>
