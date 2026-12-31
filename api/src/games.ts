@@ -64,9 +64,8 @@ export async function takeGames(request: Incoming, { origins, addresses, room, a
     if (list.length > MOST_GAMES) return 413
     if (!list.every(isKnownFormat)) return 422
     // Before the games are played again, because that is most of the work. So games that break a rule count too.
-    const counted = now()
-    if (!addresses.games(from, list.length, counted)) return 429
-    undo = () => addresses.giveBack(from, list.length, counted)
+    if (!addresses.games(from, list.length, now())) return 429
+    undo = () => addresses.giveBack(from, list.length, now())
 
     const source: Source = origin === null ? 'app' : 'site'
     const games = new Map<string, SharedGame>()
