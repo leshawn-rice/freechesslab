@@ -48,10 +48,18 @@ export function sharedGame(game: Game, bot: Pick<HouseBot, 'id' | 'rating'>, min
 /** Seconds to wait before each new try. The API sleeps when nobody uses it, and can need up to a minute to start. */
 const TRY_AGAIN = [20, 120]
 const PATIENCE = 90
+/** A server that asks for a longer wait than this gets no new try, because few people keep the page open for that long. */
+const LONGEST_WAIT = 600
+
+/** The seconds a server asks to wait, which it gives as a number or as a date. 0 if it doesn't say. */
+export function askedWait(header: string | null, now = Date.now()): number {
+  const seconds = /^\d+$/.test(header ?? '') ? Number(header) : (Date.parse(header ?? '') - now) / 1000
+  return seconds > 0 ? Math.ceil(seconds) : 0
+}
 
 /**
- * Sends a game that just ended, if the player lets it. When the API doesn't answer or has a problem, it tries again while the page is
- * open. A game that gets there twice is only stored once. Nothing is kept for the next visit.
+ * Sends a game that just ended, if the player lets it. When the API doesn't answer, is too busy or has a problem, it tries again while
+ * the page is open, and waits longer if the API asks for that. A game that gets there twice is only stored once. Nothing is kept for the next visit.
  */
 export async function shareGame(game: Game, bot: HouseBot) {
   const shared = GAMES_API && getSending() && sharedGame(game, bot, myRating.get())
@@ -59,10 +67,10 @@ export async function shareGame(game: Game, bot: HouseBot) {
   const body = JSON.stringify([shared])
   for (const wait of [...TRY_AGAIN, null]) {
     // keepalive: the browser finishes the request when the page is closed.
-    const status = await fetch(GAMES_API!, { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, credentials: 'omit', cache: 'no-store', keepalive: true, signal: AbortSignal.timeout(PATIENCE * 1000) })
-      .then((r) => r.status, () => 0)
-    if (wait === null || (status > 0 && status < 500)) return
-    await new Promise((done) => setTimeout(done, wait * 1000))
+    const [status, asked] = await fetch(GAMES_API!, { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, credentials: 'omit', cache: 'no-store', keepalive: true, signal: AbortSignal.timeout(PATIENCE * 1000) })
+      .then((r) => [r.status, askedWait(r.headers.get('retry-after'))], () => [0, 0])
+    if (wait === null || asked > LONGEST_WAIT || (status > 0 && status < 500 && status !== 429)) return
+    await new Promise((done) => setTimeout(done, Math.max(wait, asked) * 1000))
     if (!getSending()) return
   }
 }

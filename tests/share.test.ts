@@ -2,7 +2,7 @@ import { HOUSE_BOTS } from '@chesslab/shared/bots'
 import { describe, expect, it } from 'vitest'
 import { checkGame } from '../api/src/check'
 import type { Game } from '../src/game/game'
-import { checkRating, NO_RATING, sharedGame } from '../src/game/share'
+import { askedWait, checkRating, NO_RATING, sharedGame } from '../src/game/share'
 
 const MOVES = 'e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 e1g1 d7d6 c2c3 c8g4 h2h3 g4h5 g2g4 h5g6 b2b4 c5b6 a2a4 a7a5'.split(' ')
 const MATE = 'a2a3 a7a6 a3a4 a6a5 h2h3 h7h6 h3h4 h6h5 b1c3 b8c6 c3b1 c6b8 e2e4 e7e5 d1f3 b8c6 f1c4 c6d4 c2c3 d4b3 f3f7'.split(' ')
@@ -40,4 +40,11 @@ describe('a typed rating', () => {
     for (const rating of [0, 99, 3501, NaN, '1500', null]) expect(checkRating({ name: 'chesscom', pace: 'Blitz', rating }).rating, String(rating)).toBeNull()
     for (const saved of [null, 5, [], {}, { name: 'fide', pace: 'Blitz', rating: 1500 }]) expect(checkRating(saved)).toEqual(NO_RATING)
   })
+})
+
+it('reads the wait that a server asks for as seconds or as a date', () => {
+  const now = Date.parse('2027-01-01T00:00:00Z')
+  expect(askedWait('30', now)).toBe(30)
+  expect(askedWait('Fri, 01 Jan 2027 00:02:00 GMT', now)).toBe(120)
+  for (const none of [null, '', 'soon', '0', 'Thu, 31 Dec 2026 23:00:00 GMT']) expect(askedWait(none, now)).toBe(0)
 })

@@ -12,7 +12,7 @@ A request is a JSON list of up to 20 games and 100 KB, in the format of `@chessl
 
 A 411 means that the request didn't state its length. The Functions host doesn't pass on what is in such a request. Browsers and the app always state it.
 
-The website sends each game as soon as it ends. When there's no answer or a status of 500 or more, it tries again after 20 seconds and once more after two minutes, as long as the page is open. After any other status it stops.
+The website sends each game as soon as it ends. When there's no answer, a 429 or a status of 500 or more, it tries again after 20 seconds and once more after two minutes, as long as the page is open. It waits longer if `Retry-After` says so, and stops if that's more than ten minutes. A browser only shows that header to the site if the answer allows it with `Access-Control-Expose-Headers`, and this API sends neither. After any other status it stops.
 
 ## What it checks
 
