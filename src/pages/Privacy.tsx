@@ -5,7 +5,7 @@ import { GAMES_API, GAMES_SINCE } from '../data/sharing'
 import { CONTACT, SITE_SOURCE } from '../site'
 
 /** The day the text below last changed in a way that matters. When games are sent, their own date counts if it is later. */
-const WRITTEN = '2026-12-31'
+const WRITTEN = '2027-01-01'
 const EFFECTIVE = GAMES_API && GAMES_SINCE > WRITTEN ? GAMES_SINCE : WRITTEN
 const HISTORY = `${SITE_SOURCE}/commits/main/src/pages/Privacy.tsx`
 
@@ -59,7 +59,7 @@ export const Privacy = () => (
       <p>The downloads, the source code and the bug reports are on GitHub, and <Out to="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</Out> applies there. We can see how often a file was downloaded, but not by whom.</p>
 
       <h2>The ChessLab app</h2>
-      <p>The app has no accounts and collects no usage statistics. Your games, progress and settings are in a file on your computer. Version 0.13 goes online only for these things:</p>
+      <p>The app has no accounts and collects no usage statistics. Your games, progress and settings are in a file on your computer. Version 0.14 goes online only for these things:</p>
       <ul>
         <li><b>Importing games:</b> the username you type goes to Chess.com or Lichess.</li>
         <li><b>Video lessons:</b> the player comes from YouTube, which can see that you watch.</li>
