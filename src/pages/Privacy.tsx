@@ -59,7 +59,7 @@ export const Privacy = () => (
       <p>The downloads, the source code and the bug reports are on GitHub, and <Out to="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</Out> applies there. We can see how often a file was downloaded, but not by whom.</p>
 
       <h2>The ChessLab app</h2>
-      <p>The app has no accounts and collects no usage statistics. Your games, progress and settings are in a file on your computer. Version 0.14 goes online only for these things:</p>
+      <p>The app has no accounts and collects no usage statistics. Your games, progress and settings are in a file on your computer. Version 0.15 goes online only for these things:</p>
       <ul>
         <li><b>Importing games:</b> the username you type goes to Chess.com or Lichess.</li>
         <li><b>Video lessons:</b> the player comes from YouTube, which can see that you watch.</li>

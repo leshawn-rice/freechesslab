@@ -60,7 +60,7 @@ export const Home = () => (
           You make the moves on the board. If you try a wrong one, the lesson tells you why it doesn’t work. Some endings you have to play out against a bot. The first lessons cover how the pieces move, and later ones get into strategy and endgames.
         </Screenshot>
         <Screenshot src={coach} alt="A game with the coach in ChessLab. Beside the board, the coach explains why the last move was a blunder." title="Coach">
-          You play a game against the coach at a level you choose, and it comments on your moves. If you don’t know what to practice, it suggests something. It uses Stockfish, a very strong chess engine, to work out what was good or bad. You can connect a language model so that it understands more of your questions, but you don’t have to.
+          You play a game against the coach at a level you choose, and it comments on your moves. When you reach an opening that has a name, it tells you which one, and it knows about 3,000 of them. If you don’t know what to practice, it suggests something. It uses Stockfish, a very strong chess engine, to work out what was good or bad. You can connect a language model so that it understands more of your questions, but you don’t have to.
         </Screenshot>
         <Screenshot src={review} alt="The review of a finished game in ChessLab. White’s knight move is marked as a missed win, and the coach explains that the queen could have given checkmate." title="Game review">
           After a game, Stockfish goes through it and marks your mistakes and the wins you missed. You can try those moves again or play on from that position. It also shows which moves follow a known opening. You can review games you import from Chess.com or Lichess.
